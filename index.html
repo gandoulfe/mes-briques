@@ -132,17 +132,17 @@ a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
 .ztxt{position:relative;z-index:4;max-width:52%}
 .ztxt h3{font:800 clamp(26px,7.4vw,36px)/1.02 var(--round);margin:0 0 6px;text-shadow:0 2px 0 rgba(0,0,0,.2);letter-spacing:-.01em}
 .ztxt span{font-size:14px;font-weight:700;opacity:.95;background:rgba(0,0,0,.18);padding:3px 9px;border-radius:10px;display:inline-block}
-.zhero{position:absolute;right:-6px;top:10px;width:56%;height:150px;z-index:2}
+.zhero{position:absolute;right:-6px;top:10px;width:56%;max-width:320px;height:150px;z-index:2}
 .zhero img{position:absolute;object-fit:contain;background:#fff;border:4px solid #fff;border-radius:14px;box-shadow:0 10px 22px rgba(0,0,0,.32)}
 .zhero img.main{right:14px;top:6px;width:78%;height:118px;transform:rotate(4deg);z-index:3;padding:4px}
 .zhero img.s1{right:58%;top:0;width:42%;height:62px;transform:rotate(-9deg);z-index:2;padding:2px}
 .zhero img.s2{right:2px;top:96px;width:38%;height:54px;transform:rotate(-4deg);z-index:4;padding:2px}
 .zhero.nofig{height:170px}.zhero.nofig img.main{height:140px;top:10px}
 .zcast{position:relative;z-index:5;display:flex;align-items:center;margin-top:14px;padding-left:4px}
-.zcast img,.zcast b{width:46px;height:46px;border-radius:50%;border:3px solid #fff;background:#fff;object-fit:cover;object-position:50% 12%;margin-left:-12px;box-shadow:0 4px 10px rgba(0,0,0,.25);flex:none}
-.zcast img:first-child{margin-left:0}
+.zcast i,.zcast b{width:50px;height:50px;border-radius:50%;border:3px solid #fff;background:#fff no-repeat 50% 6%/230%;margin-left:-12px;box-shadow:0 4px 10px rgba(0,0,0,.25);flex:none}
+.zcast i:first-child{margin-left:0}
 .zcast b{display:grid;place-items:center;font:800 14px var(--round);color:hsl(var(--h) 70% 30%)}
-.zcast img:nth-child(odd){transform:translateY(-3px) rotate(-4deg)}.zcast img:nth-child(even){transform:translateY(2px) rotate(5deg)}
+.zcast i:nth-child(odd){transform:translateY(-3px) rotate(-4deg)}.zcast i:nth-child(even){transform:translateY(2px) rotate(5deg)}
 .headrow{display:flex;align-items:baseline;justify-content:space-between;margin:4px 2px 10px}
 .headrow h3{font:600 22px var(--round);margin:0}
 .headrow span{color:var(--ink2);font-size:15px}
@@ -487,7 +487,7 @@ function zonesHTML(list){
       <div class="zban" style="background-image:${DECOR[decorFor(u)]},linear-gradient(135deg,hsl(${hue(u)} 70% 46%),hsl(${hue(u)} 74% 30%))">
         <div class="ztxt"><h3>${esc(u)}</h3><span>${pl(nb,'boîte')} · ${fmt(pcs)} pièces</span></div>
         <div class="zhero${cast.length?'':' nofig'}" aria-hidden="true">${pics.map((s,i)=>`<img class="${['main','s1','s2'][i]}" src="${esc(s.img)}" alt="" loading="lazy">`).join('')}</div>
-        ${cast.length?`<div class="zcast" aria-label="${pl(cast.length,'figurine')}">${shown.map(f=>`<img src="${esc(f.img)}" alt="" loading="lazy">`).join('')}${cast.length>shown.length?`<b>+${cast.length-shown.length}</b>`:''}</div>`:''}
+        ${cast.length?`<div class="zcast" aria-label="${pl(cast.length,'figurine')}">${shown.map(f=>`<i style="background-image:url('${esc(f.img).replace(/'/g,'%27')}')"></i>`).join('')}${cast.length>shown.length?`<b>+${cast.length-shown.length}</b>`:''}</div>`:''}
       </div>
       <div class="shelf">${sets.map(s=>`<button class="boxbtn${s.num===justAdded?' new':''}" data-num="${esc(s.num)}" aria-label="${esc(s.name)}">${cnt(s)>1?`<span class="xq">×${cnt(s)}</span>`:''}${boxHTML(s)}<p class="cap">${esc(s.name)}<small>${esc(s.theme!==u?s.theme+' · ':'')}${esc(s.year)}</small></p></button>`).join('')}</div>
     </section>`}).join('');

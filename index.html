@@ -143,7 +143,7 @@ a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
 <main id="v-sets" class="view" style="padding-top:0">
   <header class="hero">
     <div class="top"><button class="iconbtn" id="burstBtn" aria-label="Scan en continu" style="background:rgba(255,255,255,.55)"><svg viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 012-2h3M16 3h3a2 2 0 012 2v3M21 16v3a2 2 0 01-2 2h-3M8 21H5a2 2 0 01-2-2v-3M7 12h10"/></svg></button><button class="iconbtn" id="addBtn" aria-label="Ajouter un set" style="background:rgba(255,255,255,.55)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
-    <h1>Les Légo de Léon</h1>
+    <h1 id="appTitle">Les Légo de Léon</h1>
     <p id="heroLine">Toutes ses boîtes, toutes ses pièces.</p>
     <div id="cloudBanner"></div>
     <div class="pile" id="pile" aria-hidden="true"></div>
@@ -201,6 +201,11 @@ a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
   <h2>Collection partagée</h2>
   <div class="group" id="cloudBox"></div>
   <p class="note" id="cloudNote">La collection est enregistrée dans la base de la famille et se synchronise sur tous vos appareils.</p>
+  <h2>Collection</h2>
+  <div class="group">
+    <label class="row"><span>Prénom</span><input type="text" id="kidIn" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="24" placeholder="Léon"></label>
+  </div>
+  <p class="note">Le prénom affiché dans le titre : « Les Légo de … ». Laisse vide pour utiliser le prénom du compte Google connecté.</p>
   <h2>Rebrickable</h2>
   <div class="group">
     <label class="row"><span>Clé API</span><input type="password" id="key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Coller la clé"></label>
@@ -1081,7 +1086,7 @@ async function recognize(file){
     if(!r.ok)throw new Error('Le service de reconnaissance a renvoyé une erreur ('+r.status+').');
     const j=await r.json();const items=(j.items||[]).slice(0,3);
     if(!items.length){st.className='status err';st.textContent="Je n'ai pas reconnu de pièce. Essaie avec une photo plus nette, la pièce seule.";return}
-    st.textContent='Je cherche dans les boîtes de Léon…';
+    st.textContent=`Je cherche dans les boîtes ${deName()}…`;
     const t=totals();const byPn=new Map();
     for(const e of t.map.values()){if(!byPn.has(e.pn))byPn.set(e.pn,[]);byPn.get(e.pn).push(e)}
     const rows=[];
@@ -1099,7 +1104,7 @@ async function recognize(file){
       const bl=(it.external_sites||[]).find(x=>x.name==='bricklink');
       return `<div class="row hit"><img src="${esc(it.img_url)}" alt="">
         <span class="grow"><b>${esc(it.name)}</b><small>${esc(it.id)}${it.category?' · '+esc(it.category):''}</small>
-        ${q?`<span class="own">Léon en a ${fmt(q)}</span><small style="margin-top:6px">${cols}</small><small>Dans : ${esc(sets.join(', '))}</small>`:'<span class="own no">Pas dans ses boîtes</span>'}
+        ${q?`<span class="own">${esc(kidName())} en a ${fmt(q)}</span><small style="margin-top:6px">${cols}</small><small>Dans : ${esc(sets.join(', '))}</small>`:'<span class="own no">Pas dans ses boîtes</span>'}
         ${bl?`<small><a href="${esc(bl.url)}" target="_blank" rel="noopener">Voir sur BrickLink</a></small>`:''}</span>
         <span class="score">${Math.round(it.score*100)} %</span></div>`}).join('')}</div>`;
     S.detective=(+(S.detective||0))+1;save();renderSets();
@@ -1116,7 +1121,7 @@ const docId=n=>String(n).replace(/\//g,'_');
 const cloudOn=()=>fb&&cloud.user&&cloud.state!=='err';
 function cloudErr(e){
   cloud.state='err';
-  cloud.msg=e&&e.code==='permission-denied'?"Ce compte Google n'a pas accès à la collection de Léon. Demande à David de l'ajouter."
+  cloud.msg=e&&e.code==='permission-denied'?`Ce compte Google n'a pas accès à la collection ${deName()}. Demande à David de l'ajouter.`
     :"Synchronisation impossible pour l'instant ("+((e&&(e.code||e.message))||'erreur')+").";
   renderCloud();
 }
@@ -1132,7 +1137,7 @@ async function fbInit(){
     fb={Au,F,auth,db,fam:F.doc(db,'families','leon'),col:F.collection(db,'families','leon','sets')};
     Au.getRedirectResult(auth).catch(e=>{if(e&&e.code)cloudErr(e)});
     Au.onAuthStateChanged(auth,u=>{cloud.user=u;if(unsub){unsub();unsub=null}
-      if(u)cloudStart();else{cloud.state='out';renderCloud()}});
+      applyName();if(u)cloudStart();else{cloud.state='out';renderCloud()}});
   }catch(e){cloud.state='unavailable';renderCloud()}
 }
 async function cloudStart(){
@@ -1140,6 +1145,9 @@ async function cloudStart(){
   const F=fb.F;
   try{
     const fam=await F.getDoc(fb.fam);const d=fam.exists()?fam.data():{};
+    if(typeof d.kid==='string'&&d.kid!==(S.kid||'')){S.kid=d.kid;save()}
+    else if(d.kid===undefined&&S.kid)F.setDoc(fb.fam,{kid:S.kid},{merge:true}).catch(()=>{});
+    applyName();
     if(d.key&&d.key!==S.key){S.key=d.key;keyIn.value=S.key;save()}
     else if(!d.key&&S.key)await F.setDoc(fb.fam,{key:S.key},{merge:true});
   }catch(e){return cloudErr(e)}
@@ -1194,6 +1202,20 @@ $('#addBtn').onclick=openAdd;
 $('#burstBtn').onclick=startBurst;
 
 /* ---------- Réglages ---------- */
+function kidName(){
+  const g=cloud&&cloud.user&&(cloud.user.displayName||'').trim().split(/\s+/)[0];
+  return (S.kid||'').trim()||g||'Léon';
+}
+const deName=(n=kidName())=>(/^[aeiouyhàâäéèêëîïôöûüœ]/i.test(n)?'d’':'de ')+n;
+function applyName(){
+  const n=kidName(),t='Les Légo '+deName(n);
+  $('#appTitle').textContent=t;document.title=t;
+  const m=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(m)m.content='Légo '+deName(n);
+  const k=$('#kidIn');if(k&&document.activeElement!==k)k.value=S.kid||'';
+  k&&(k.placeholder=(cloud&&cloud.user&&(cloud.user.displayName||'').split(' ')[0])||'Léon');
+}
+$('#kidIn').oninput=()=>{S.kid=$('#kidIn').value.trim();save();applyName()};
+$('#kidIn').onchange=()=>{if(cloudOn())fb.F.setDoc(fb.fam,{kid:S.kid||''},{merge:true}).catch(cloudErr)};
 const keyIn=$('#key');keyIn.value=S.key;
 keyIn.onchange=()=>{S.key=keyIn.value.trim();save();cloudKey();renderSets();migrate()};
 $('#exportBtn').onclick=()=>{
@@ -1214,7 +1236,7 @@ $('#importIn').onchange=async e=>{
   e.target.value='';
 };
 
-renderSets();renderParts();renderFigs();renderCloud();migrate();fbInit();
+applyName();renderSets();renderParts();renderFigs();renderCloud();migrate();fbInit();
 }
 </script>
 </body>

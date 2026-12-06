@@ -6,14 +6,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Légos de Léon">
+<meta name="apple-mobile-web-app-title" content="Légo de Léon">
 <meta name="theme-color" content="#ffd500" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14110a" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='22' width='56' height='36' rx='6' fill='%23e3000b'/%3E%3Crect x='12' y='10' width='14' height='14' rx='4' fill='%23e3000b'/%3E%3Crect x='38' y='10' width='14' height='14' rx='4' fill='%23e3000b'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23ffd500'/%3E%3Crect x='30' y='78' width='120' height='70' rx='12' fill='%23e3000b'/%3E%3Crect x='46' y='52' width='30' height='30' rx='9' fill='%23e3000b'/%3E%3Crect x='104' y='52' width='30' height='30' rx='9' fill='%23e3000b'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
-<title>Les Légos de Léon</title>
+<title>Les Légo de Léon</title>
 <style>
 /* VOICE  : la chambre de Léon. Joyeux, coloré, mais les commandes restent celles d'iOS.
    IDEA   : une pile de boîtes de jeu ; chaque set devient sa boîte en 3D.
@@ -141,7 +141,7 @@ a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
 <main id="v-sets" class="view" style="padding-top:0">
   <header class="hero">
     <div class="top"><button class="iconbtn" id="addBtn" aria-label="Ajouter un set" style="background:rgba(255,255,255,.55)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
-    <h1>Les Légos de Léon</h1>
+    <h1>Les Légo de Léon</h1>
     <p id="heroLine">Toutes ses boîtes, toutes ses pièces.</p>
     <div id="cloudBanner"></div>
     <div class="pile" id="pile" aria-hidden="true"></div>
@@ -170,6 +170,27 @@ a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
   <div class="top"></div>
   <h1>Pièces</h1>
   <div id="partsBody"></div>
+</main>
+
+<style>
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:18px 14px;padding:4px 2px}
+.sticker{all:unset;cursor:pointer;display:block;background:#fff;border-radius:16px;padding:8px 8px 10px;box-shadow:0 6px 14px -6px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.04);transition:transform .15s;color:#1b1b1f}
+.sticker:nth-child(3n+1){transform:rotate(-2deg)}.sticker:nth-child(3n+2){transform:rotate(1.5deg)}.sticker:nth-child(3n){transform:rotate(-.5deg)}
+.sticker:active{transform:scale(.95)}
+.sticker:focus-visible{outline:3px solid var(--tint);outline-offset:3px}
+.sticker .ph{aspect-ratio:1;border-radius:10px;background:radial-gradient(circle at 50% 40%,#fff,hsl(var(--h) 70% 88%));display:grid;place-items:center;overflow:hidden;position:relative}
+.sticker .ph img{width:88%;height:88%;object-fit:contain}
+.sticker .q{position:absolute;right:6px;top:6px;background:var(--red);color:#fff;font:700 13px var(--round);border-radius:12px;padding:1px 8px}
+.sticker b{display:block;font:600 14px/1.2 var(--round);margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sticker small{display:block;font-size:12px;color:#6b6b72;margin-top:2px}
+.figcount{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:16px}
+.figcount b{font:700 34px/1 var(--round)}.figcount span{color:var(--ink2);font-size:15px}
+.figcount svg{width:44px;height:52px;flex:none}
+</style>
+<main id="v-figs" class="view hidden">
+  <div class="top"></div>
+  <h1>Figurines</h1>
+  <div id="figsBody"></div>
 </main>
 
 <main id="v-settings" class="view hidden">
@@ -201,13 +222,14 @@ a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
 .tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--sab));display:flex;gap:4px;padding:5px;border-radius:32px;background:var(--bar);
   -webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:0 6px 24px rgba(0,0,0,.18),0 0 0 .5px var(--sep);z-index:5}
 @media (prefers-reduced-transparency:reduce){.tabs{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
-.tabs button{border:0;background:none;min-width:86px;min-height:52px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--ink2);cursor:pointer}
+.tabs button{border:0;background:none;min-width:72px;min-height:52px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--ink2);cursor:pointer}
 .tabs svg{width:24px;height:24px;fill:currentColor}
 .tabs button[aria-selected=true]{color:var(--tint);background:var(--fill)}
 </style>
 <nav class="tabs" role="tablist" aria-label="Sections">
   <button role="tab" data-v="sets" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v9l-9 5-9-5z" opacity=".35"/><path d="M12 13l9-5v9l-9 5zM3 8l9 5v9l-9-5z"/></svg>Boîtes</button>
   <button role="tab" data-v="parts" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="2" y="10" width="20" height="10" rx="2"/><rect x="5" y="6" width="5" height="5" rx="1.5"/><rect x="14" y="6" width="5" height="5" rx="1.5"/></svg>Pièces</button>
+  <button role="tab" data-v="figs" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="8" y="1.5" width="8" height="3" rx="1"/><rect x="6.5" y="4" width="11" height="7.5" rx="3"/><path d="M5 12.5h14l1.5 6h-17z"/><rect x="6" y="19" width="5" height="4" rx="1"/><rect x="13" y="19" width="5" height="4" rx="1"/></svg>Figurines</button>
   <button role="tab" data-v="settings" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zm9 4.6v-2.2l-2.4-.6a7 7 0 00-.8-1.9l1.3-2.1-1.6-1.6-2.1 1.3a7 7 0 00-1.9-.8L13.1 3h-2.2l-.6 2.4a7 7 0 00-1.9.8L6.3 4.9 4.7 6.5 6 8.6a7 7 0 00-.8 1.9L3 10.9v2.2l2.4.6c.2.7.4 1.3.8 1.9l-1.3 2.1 1.6 1.6 2.1-1.3c.6.4 1.2.6 1.9.8l.6 2.4h2.2l.6-2.4c.7-.2 1.3-.4 1.9-.8l2.1 1.3 1.6-1.6-1.3-2.1c.4-.6.6-1.2.8-1.9z"/></svg>Réglages</button>
 </nav>
 
@@ -248,6 +270,41 @@ a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
 .dot{width:10px;height:10px;border-radius:5px;flex:none;background:var(--ink2)}.dot.on{background:var(--ok)}.dot.err{background:var(--danger)}.dot.sync{background:#ff9f0a}
 .cloudpill{position:relative;display:flex;align-items:center;gap:10px;margin-top:14px;min-height:44px;padding:8px 16px;border:0;border-radius:22px;background:rgba(255,255,255,.75);color:#1b1400;font:600 15px -apple-system,system-ui,sans-serif;cursor:pointer;text-align:left;box-shadow:0 2px 0 rgba(0,0,0,.12)}
 @media (prefers-color-scheme:dark){.cloudpill{background:rgba(255,255,255,.12);color:var(--sun-ink)}}
+.badges{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 10px;margin:0 -2px 18px}
+.badges::-webkit-scrollbar{display:none}
+.badge{all:unset;cursor:pointer;flex:none;width:88px;text-align:center;scroll-snap-align:start}
+.medal{position:relative;flex:none;width:72px;height:72px;margin:0 auto;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 22px var(--round);
+  background:radial-gradient(circle at 35% 30%,hsl(var(--h) 85% 68%),hsl(var(--h) 75% 42%));box-shadow:0 0 0 4px #fff,0 0 0 6px hsl(var(--h) 60% 45%),0 6px 12px rgba(0,0,0,.25)}
+.medal svg{width:34px;height:34px;fill:#fff}
+.badge.off .medal{background:var(--fill);box-shadow:0 0 0 4px var(--card),0 0 0 6px var(--sep);color:var(--ink2)}
+.badge.off .medal svg{fill:var(--ink2);opacity:.55}
+.badge b{display:block;font:600 12px/1.2 var(--round);margin-top:10px}
+.badge small{display:block;font-size:11px;color:var(--ink2);margin-top:2px}
+.prog{height:5px;border-radius:3px;background:var(--fill);margin:6px 8px 0;overflow:hidden}.prog i{display:block;height:100%;background:var(--ok);border-radius:3px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:18px 8px;padding-top:8px}
+.bgrid .badge{width:auto}
+.toast{position:fixed;left:50%;top:calc(var(--sat) + 14px);transform:translate(-50%,-140%);z-index:30;display:flex;align-items:center;gap:12px;background:var(--card);color:var(--ink);border-radius:20px;padding:10px 18px 10px 10px;box-shadow:0 12px 30px rgba(0,0,0,.25);transition:transform .45s cubic-bezier(.3,1.5,.5,1);max-width:calc(100% - 32px)}
+.toast.on{transform:translate(-50%,0)}
+.toast .medal{flex:none;width:52px;height:52px;font-size:16px}.toast .medal svg{width:26px;height:26px}
+.toast b{display:block;font:700 16px var(--round)}.toast span{font-size:13px;color:var(--ink2)}
+.reco{display:flex;align-items:center;gap:14px;width:100%;border:0;text-align:left;background:var(--blue);color:#fff;border-radius:18px;padding:16px 18px;margin-bottom:14px;cursor:pointer;box-shadow:0 4px 0 color-mix(in srgb,var(--blue) 60%,#000)}
+.reco:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--blue) 60%,#000)}
+.reco svg{width:44px;height:44px;flex:none;fill:none;stroke:#fff;stroke-width:3;stroke-linejoin:round}
+.reco b{display:block;font:700 20px var(--round)}.reco small{display:block;font-size:14px;opacity:.85}
+.hit{align-items:flex-start}
+.hit img{width:72px;height:72px;object-fit:contain;background:#fff;border-radius:12px;flex:none;padding:4px}
+.own{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;padding:3px 9px;border-radius:10px;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.own.no{background:var(--fill);color:var(--ink2)}
+.score{font:600 13px var(--round);color:var(--ink2);white-space:nowrap}
+.ptools{display:flex;gap:10px;align-items:stretch}.ptools .seg:first-child{flex:1}
+.vseg{grid-template-columns:44px 44px}.vseg svg{width:18px;height:18px;fill:currentColor;vertical-align:middle}
+.mosaic{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
+.tile{position:relative;aspect-ratio:1;border:0;padding:8px 8px 14px;background:#fff;border-radius:14px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12);overflow:hidden}
+.tile:active{transform:scale(.95)}
+.tile img{width:100%;height:100%;object-fit:contain}
+.tile .noimg{display:block;width:100%;height:100%;background:#eee;border-radius:8px}
+.tile .tq{position:absolute;right:5px;top:5px;background:rgba(27,27,31,.82);color:#fff;font:700 12px var(--round);border-radius:10px;padding:1px 7px}
+.tile .tc{position:absolute;left:0;right:0;bottom:0;height:7px;box-shadow:inset 0 1px 0 rgba(0,0,0,.15)}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
 .confetti i{position:absolute;top:-20px;width:14px;height:9px;border-radius:2px;animation:fall 1.6s cubic-bezier(.3,.6,.5,1) forwards}
 @keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
@@ -314,14 +371,22 @@ async function themeInfo(id){
     return {theme,universe:t.name};
   }catch(_){return {theme:'LEGO',universe:'LEGO'}}
 }
+async function fetchFigs(num){
+  const j=await rb(`/sets/${encodeURIComponent(num)}/minifigs/?page_size=100`);
+  return j.results.map(f=>[f.set_num,f.set_name,f.quantity,f.set_img_url||'']);
+}
 let migrating=false;
 async function migrate(){
   if(migrating||!S.key)return;migrating=true;
   for(const s of S.sets){
-    if(s.universe)continue;
+    if(s.universe&&s.figs)continue;
     try{
-      const id=s.themeId||(await rb(`/sets/${encodeURIComponent(s.num)}/`)).theme_id;
-      const tu=await themeInfo(id);s.themeId=id;s.universe=tu.universe;save();cloudPut(s);renderSets();
+      if(!s.universe){
+        const id=s.themeId||(await rb(`/sets/${encodeURIComponent(s.num)}/`)).theme_id;
+        const tu=await themeInfo(id);s.themeId=id;s.universe=tu.universe;
+      }
+      if(!s.figs)s.figs=await fetchFigs(s.num);
+      save();cloudPut(s);renderSets();renderFigs();
     }catch(_){break}
     await new Promise(r=>setTimeout(r,300));
   }
@@ -391,15 +456,29 @@ function renderSets(){
       <div class="stat r"><b>${fmt(S.sets.length)}</b><span>boîte${S.sets.length>1?'s':''}</span></div>
       <div class="stat b"><b>${fmt(tot.pieces)}</b><span>pièces</span></div>
       <div class="stat g"><b>${fmt(new Set(S.sets.map(s=>s.universe||s.theme)).size)}</b><span>univers</span></div></div>
+    ${badgesStrip()}
     ${S.sets.length>5?`<div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="qSets" type="search" placeholder="Chercher une boîte" value="${esc(q)}" aria-label="Chercher une boîte"></div>`:''}
     ${zonesHTML(list)}`;
   justAdded=null;
   const qi=$('#qSets');if(qi)qi.oninput=()=>{q=qi.value.toLowerCase();renderSets();const n=$('#qSets');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
   b.querySelectorAll('.boxbtn').forEach(x=>x.onclick=()=>openSet(x.dataset.num));
+  const ab=$('#allBadges');if(ab)ab.onclick=openBadges;
+  b.querySelectorAll('.badge[data-b]').forEach(x=>x.onclick=openBadges);
+  checkBadges();
 }
 
 /* ---------- Pièces ---------- */
-let pq='',pSort='qty',spares=false,pLimit=150;
+let pq='',pSort='qty',spares=false,pLimit=150,pView='mosaic';
+try{pView=localStorage.getItem('legos-pview')||'mosaic'}catch(_){}
+function openPart(e){
+  if(!e)return;
+  openSheet(e.name,`<div style="display:grid;place-items:center;background:#fff;border-radius:20px;padding:18px;margin:6px 0 18px">${e.img?`<img src="${esc(e.img)}" alt="" style="max-width:200px;max-height:200px;object-fit:contain">`:''}</div>
+    <div class="group"><div class="row"><span class="grow">Couleur</span><span><span class="brick" style="background:#${esc(e.rgb)};color:#${esc(e.rgb)}"></span>${esc(e.cname)}</span></div>
+    <div class="row"><span class="grow">Référence</span><span>${esc(e.pn)}</span></div>
+    <div class="row"><span class="grow">Quantité</span><span class="qty">${fmt(e.qty)}</span></div>
+    <div class="row"><span class="grow">Dans les boîtes</span><span>${esc([...e.sets].join(', '))}</span></div></div>
+    <div class="group" style="margin-top:18px"><a class="row" href="https://rebrickable.com/parts/${encodeURIComponent(e.pn)}/" target="_blank" rel="noopener"><span class="grow">Fiche Rebrickable</span></a></div>`);
+}
 function totals(){
   const m=new Map();let pieces=0;
   for(const s of S.sets)for(const p of s.inv||[]){
@@ -413,23 +492,27 @@ function totals(){
 const brickSvg='<svg viewBox="0 0 54 44"><rect x="2" y="14" width="50" height="28" rx="4" fill="#e3000b"/><rect x="8" y="5" width="12" height="11" rx="3" fill="#e3000b"/><rect x="34" y="5" width="12" height="11" rx="3" fill="#e3000b"/><rect x="2" y="14" width="50" height="6" rx="3" fill="#fff" opacity=".22"/></svg>';
 function renderParts(){
   const b=$('#partsBody');
-  if(!S.sets.length){b.innerHTML='<div class="bigcount">'+brickSvg+'<div><b>0</b><br><span>Ajoute une boîte : ses pièces arriveront ici.</span></div></div>';return}
+  if(!S.sets.length){b.innerHTML=recoBtn()+'<div class="bigcount">'+brickSvg+'<div><b>0</b><br><span>Ajoute une boîte : ses pièces arriveront ici.</span></div></div>';bindReco();return}
   const t=totals();
   let arr=[...t.map.values()].filter(e=>!pq||(e.name+' '+e.cname+' '+e.pn).toLowerCase().includes(pq));
   arr.sort(pSort==='qty'?(a,b)=>b.qty-a.qty:(a,b)=>a.cname.localeCompare(b.cname,'fr')||b.qty-a.qty);
   const shown=arr.slice(0,pLimit);
-  b.innerHTML=`<div class="bigcount">${brickSvg}<div><b>${fmt(t.pieces)}</b><br><span>pièces, dont ${pl(t.unique,'modèle')} différent${t.unique>1?'s':''}</span></div></div>
+  b.innerHTML=`${recoBtn()}<div class="bigcount">${brickSvg}<div><b>${fmt(t.pieces)}</b><br><span>pièces, dont ${pl(t.unique,'modèle')} différent${t.unique>1?'s':''}</span></div></div>
     <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="qParts" type="search" placeholder="Pièce, couleur, référence" value="${esc(pq)}" aria-label="Rechercher une pièce"></div>
-    <div class="seg" role="group" aria-label="Tri"><button data-s="qty" aria-pressed="${pSort==='qty'}">Les plus nombreuses</button><button data-s="color" aria-pressed="${pSort==='color'}">Par couleur</button></div>
+    <div class="ptools"><div class="seg" role="group" aria-label="Tri"><button data-s="qty" aria-pressed="${pSort==='qty'}">Quantité</button><button data-s="color" aria-pressed="${pSort==='color'}">Couleur</button></div>
+    <div class="seg vseg" role="group" aria-label="Affichage"><button data-v="mosaic" aria-pressed="${pView==='mosaic'}" aria-label="Mosaïque"><svg viewBox="0 0 20 20"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></svg></button><button data-v="list" aria-pressed="${pView==='list'}" aria-label="Liste"><svg viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="3" rx="1.5"/><rect x="2" y="8.5" width="16" height="3" rx="1.5"/><rect x="2" y="14" width="16" height="3" rx="1.5"/></svg></button></div></div>
     <div class="group" style="margin-bottom:12px"><label class="row"><span class="grow">Compter les pièces de rechange</span><input type="checkbox" class="toggle" id="spares" ${spares?'checked':''}></label></div>
-    <div class="group">${shown.map(e=>`<div class="row part">${e.img?`<img src="${esc(e.img)}" alt="" loading="lazy">`:'<img alt="">'}
+    ${pView==='mosaic'?(shown.length?`<div class="mosaic">${shown.map((e,i)=>`<button class="tile" data-i="${i}" aria-label="${esc(e.name)}, ${esc(e.cname)}, ${e.qty}">${e.img?`<img src="${esc(e.img)}" alt="" loading="lazy">`:'<span class="noimg"></span>'}<span class="tq">×${fmt(e.qty)}</span><span class="tc" style="background:#${esc(e.rgb)}"></span></button>`).join('')}</div>`:'<div class="group"><div class="row">Aucune pièce ne correspond.</div></div>'):`<div class="group">${shown.map(e=>`<div class="row part">${e.img?`<img src="${esc(e.img)}" alt="" loading="lazy">`:'<img alt="">'}
       <div class="grow">${esc(e.name)}<small><span class="brick" style="background:#${esc(e.rgb)};color:#${esc(e.rgb)}"></span>${esc(e.cname)} · ${esc(e.pn)} · ${esc([...e.sets].join(', '))}</small></div>
-      <span class="qty">× ${fmt(e.qty)}</span></div>`).join('')||'<div class="row">Aucune pièce ne correspond.</div>'}</div>
+      <span class="qty">× ${fmt(e.qty)}</span></div>`).join('')||'<div class="row">Aucune pièce ne correspond.</div>'}</div>`}
     ${arr.length>pLimit?`<button class="btn plain" id="more" style="margin-top:12px">Afficher plus (${fmt(arr.length-pLimit)} restantes)</button>`:''}`;
   const qi=$('#qParts');qi.oninput=()=>{pq=qi.value.toLowerCase();pLimit=150;renderParts();const n=$('#qParts');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
-  b.querySelectorAll('.seg button').forEach(x=>x.onclick=()=>{pSort=x.dataset.s;renderParts()});
+  b.querySelectorAll('.seg button[data-s]').forEach(x=>x.onclick=()=>{pSort=x.dataset.s;renderParts()});
+  b.querySelectorAll('.vseg button').forEach(x=>x.onclick=()=>{pView=x.dataset.v;try{localStorage.setItem('legos-pview',pView)}catch(_){}renderParts()});
+  b.querySelectorAll('.tile').forEach(x=>x.onclick=()=>openPart(shown[+x.dataset.i]));
   $('#spares').onchange=e=>{spares=e.target.checked;renderParts();renderSets()};
   const mo=$('#more');if(mo)mo.onclick=()=>{pLimit+=300;renderParts()};
+  bindReco();
 }
 
 /* ---------- Feuilles ---------- */
@@ -467,8 +550,9 @@ async function addSet(num,st,lock){
     st.textContent=`${s.name} : on compte les pièces…`;
     const parts=await rbAll(`/sets/${encodeURIComponent(num)}/parts/?page_size=1000&inc_minifig_parts=1`,(n,c)=>st.textContent=`${s.name} : ${fmt(n)} / ${fmt(c)} sortes de pièces…`);
     const inv=parts.map(p=>[p.part.part_num,p.part.name,p.color.name,p.color.rgb,p.quantity,p.is_spare?1:0,p.part.part_img_url||'']);
-    const set={num:s.set_num,name:s.name,year:s.year,theme:tu.theme,themeId:s.theme_id,universe:tu.universe,numParts:s.num_parts,img:s.set_img_url||'',url:s.set_url||'',inv,added:Date.now()};
-    S.sets.push(set);save();cloudPut(set);justAdded=set.num;renderSets();renderParts();
+    let figs=[];try{st.textContent=`${s.name} : on cherche les figurines…`;figs=await fetchFigs(num)}catch(_){figs=null}
+    const set={num:s.set_num,name:s.name,year:s.year,theme:tu.theme,themeId:s.theme_id,universe:tu.universe,numParts:s.num_parts,img:s.set_img_url||'',url:s.set_url||'',inv,figs,added:Date.now()};
+    S.sets.push(set);save();cloudPut(set);justAdded=set.num;renderSets();renderParts();renderFigs();
     confetti();openSet(set.num);return true;
   }catch(err){st.className='status err';st.textContent=err.message;lock(false);return false}
 }
@@ -580,6 +664,7 @@ function openSet(num){
       <div class="row"><span class="grow">Année</span><span>${esc(s.year)}</span></div>
       <div class="row"><span class="grow">Pièces à compter</span><span class="qty">${fmt(real)}</span></div>
     </div>
+    ${(s.figs||[]).length?`<h2>Figurines</h2><div class="album" style="margin-bottom:6px">${s.figs.map(f=>`<button class="sticker" data-id="${esc(f[0])}" style="--h:${hue(s.universe||s.theme)}"><div class="ph">${f[3]?`<img src="${esc(f[3])}" alt="" loading="lazy">`:''}${f[2]>1?`<span class="q">×${f[2]}</span>`:''}</div><b>${esc(f[1])}</b></button>`).join('')}</div>`:''}
     <h2>Construire</h2>
     <div class="group">
       <a class="row" href="${legoUrl(s.num)}" target="_blank" rel="noopener"><span class="grow">Notice officielle<small>lego.com, PDF et appli Builder</small></span></a>
@@ -589,10 +674,11 @@ function openSet(num){
     <h2>Autres choses à construire avec ces pièces</h2>
     <div id="mocs"><p class="status">Recherche d'idées…</p></div>
     <div style="margin-top:28px"><button class="btn danger" id="rm">Retirer de l'étagère</button></div>`);
+  $('#sheetBody').querySelectorAll('.sticker').forEach(x=>x.onclick=()=>openFig(x.dataset.id));
   const rm=$('#rm');let armed=false;
   rm.onclick=()=>{
     if(!armed){armed=true;rm.textContent='Confirmer le retrait';rm.style.background='var(--danger)';rm.style.color='#fff';setTimeout(()=>{if(armed){armed=false;rm.textContent="Retirer de l'étagère";rm.style.background='';rm.style.color=''}},4000);return}
-    S.sets=S.sets.filter(x=>x.num!==num);save();cloudDel(num);renderSets();renderParts();closeSheet();
+    S.sets=S.sets.filter(x=>x.num!==num);save();cloudDel(num);renderSets();renderParts();renderFigs();closeSheet();
   };
   rb(`/sets/${encodeURIComponent(num)}/alternates/?page_size=24`).then(j=>{
     const el=$('#mocs');if(!el)return;
@@ -603,12 +689,163 @@ function openSet(num){
   }).catch(err=>{const el=$('#mocs');if(el)el.innerHTML=`<p class="status err">${esc(err.message)}</p>`});
 }
 
+/* ---------- Figurines ---------- */
+function allFigs(){
+  const m=new Map();
+  for(const s of S.sets)for(const f of s.figs||[]){
+    const [id,name,qty,img]=f;const e=m.get(id)||{id,name,img,qty:0,sets:[]};
+    e.qty+=qty;e.sets.push(s);m.set(id,e);
+  }
+  return [...m.values()].sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+}
+const figSvg='<svg viewBox="0 0 44 52"><rect x="15" y="0" width="14" height="5" rx="2" fill="#ffd500"/><rect x="11" y="4" width="22" height="16" rx="6" fill="#ffd500"/><circle cx="18" cy="11" r="1.8" fill="#1b1400"/><circle cx="26" cy="11" r="1.8" fill="#1b1400"/><path d="M17 15q5 4 10 0" stroke="#1b1400" stroke-width="1.6" fill="none"/><path d="M8 21h28l3 15H5z" fill="#e3000b"/><rect x="8" y="37" width="12" height="15" rx="2" fill="#0069b4"/><rect x="24" y="37" width="12" height="15" rx="2" fill="#0069b4"/></svg>';
+function renderFigs(){
+  const b=$('#figsBody');if(!b)return;
+  const figs=allFigs(),tot=figs.reduce((a,f)=>a+f.qty,0);
+  const pending=S.sets.some(s=>!s.figs);
+  if(!figs.length){b.innerHTML=`<div class="figcount">${figSvg}<div><b>0</b><br><span>${S.sets.length?(pending?'On cherche les figurines de tes boîtes…':'Pas encore de figurine dans tes boîtes.'):'Ajoute une boîte : ses figurines arriveront ici.'}</span></div></div>`;return}
+  b.innerHTML=`<div class="figcount">${figSvg}<div><b>${fmt(tot)}</b><br><span>figurine${tot>1?'s':''}, dont ${pl(figs.length,'différente')}${pending?' · recherche en cours…':''}</span></div></div>
+    <div class="album">${figs.map(f=>`<button class="sticker" data-id="${esc(f.id)}" style="--h:${hue(f.sets[0].universe||f.sets[0].theme)}">
+      <div class="ph">${f.img?`<img src="${esc(f.img)}" alt="" loading="lazy">`:''}${f.qty>1?`<span class="q">×${f.qty}</span>`:''}</div>
+      <b>${esc(f.name)}</b><small>${esc(f.sets.map(s=>shortNum(s.num)).join(', '))}</small></button>`).join('')}</div>`;
+  b.querySelectorAll('.sticker').forEach(x=>x.onclick=()=>openFig(x.dataset.id));
+}
+function openFig(id){
+  const f=allFigs().find(x=>x.id===id);if(!f)return;
+  openSheet(f.name,`<div style="display:grid;place-items:center;background:#fff;border-radius:20px;padding:18px;margin:6px 0 18px">${f.img?`<img src="${esc(f.img)}" alt="" style="max-width:220px;max-height:260px;object-fit:contain">`:''}</div>
+    <div class="group"><div class="row"><span class="grow">Référence</span><span>${esc(f.id)}</span></div><div class="row"><span class="grow">Exemplaires</span><span class="qty">${fmt(f.qty)}</span></div></div>
+    <h2>Dans ${f.sets.length>1?'les boîtes':'la boîte'}</h2>
+    <div class="group">${f.sets.map(s=>`<button class="row cand" data-num="${esc(s.num)}">${s.img?`<img src="${esc(s.img)}" alt="">`:'<span class="ph"></span>'}<span class="grow"><b>${esc(s.name)}</b><small>${esc(shortNum(s.num))} · ${esc(s.year)}</small></span></button>`).join('')}</div>
+    <div class="group" style="margin-top:18px"><a class="row" href="https://rebrickable.com/minifigs/${encodeURIComponent(f.id)}/" target="_blank" rel="noopener"><span class="grow">Fiche Rebrickable</span></a></div>`);
+  $('#sheetBody').querySelectorAll('.cand').forEach(x=>x.onclick=()=>openSet(x.dataset.num));
+}
+
+/* ---------- Badges ---------- */
+const IC={
+  brick:'<svg viewBox="0 0 24 24"><rect x="2" y="10" width="20" height="10" rx="2"/><rect x="5" y="6" width="5" height="5" rx="1.5"/><rect x="14" y="6" width="5" height="5" rx="1.5"/></svg>',
+  box:'<svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v9l-9 5-9-5z"/></svg>',
+  globe:'<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm6.9 6h-3a15 15 0 00-1.3-3.9A8 8 0 0118.9 8zM12 4c.8 1.1 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.9 1.9-4zM4.3 14a8 8 0 010-4h3.4a16 16 0 000 4zm.8 2h3a15 15 0 001.3 3.9A8 8 0 015.1 16zM8 8H5a8 8 0 014.3-3.9A15 15 0 008 8zm4 12c-.8-1.1-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.9-1.9 4zm2.3-6H9.7a14 14 0 010-4h4.6a14 14 0 010 4zm.3 5.9a15 15 0 001.3-3.9h3a8 8 0 01-4.3 3.9zM16.3 14a16 16 0 000-4h3.4a8 8 0 010 4z"/></svg>',
+  fig:'<svg viewBox="0 0 24 24"><rect x="8" y="1.5" width="8" height="3" rx="1"/><rect x="6.5" y="4" width="11" height="7.5" rx="3"/><path d="M5 12.5h14l1.5 6h-17z"/><rect x="6" y="19" width="5" height="4" rx="1"/><rect x="13" y="19" width="5" height="4" rx="1"/></svg>',
+  star:'<svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg>',
+  crane:'<svg viewBox="0 0 24 24"><path d="M4 22V6l14-3v3H8v16zM18 6v6h-2V6zm-3 6h4v4h-4z"/></svg>',
+  clock:'<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 10.4l4 2.4-1 1.7-5-3V6h2z"/></svg>',
+  eye:'<svg viewBox="0 0 24 24"><path d="M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 11a4 4 0 110-8 4 4 0 010 8z"/></svg>'
+};
+function badgeList(){
+  const t=totals(),pcs=t.pieces,n=S.sets.length,unis=[...new Set(S.sets.map(s=>s.universe||s.theme))];
+  const figs=allFigs().reduce((a,f)=>a+f.qty,0),maxSet=Math.max(0,...S.sets.map(s=>s.numParts||0)),det=+(S.detective||0);
+  const L=[];
+  const tier=(id,label,ic,h,val,goal,txt)=>L.push({id,label,ic,h,got:val>=goal,val,goal,txt});
+  [[100,'Petit bâtisseur'],[500,'Bâtisseur'],[1000,'1 000 pièces'],[2500,'Grand bâtisseur'],[5000,'Maître bâtisseur'],[10000,'Légende des briques']]
+    .forEach(([g,l],i)=>tier('p'+g,l,IC.brick,[0,24,48,212,268,330][i],pcs,g,fmt(g)+' pièces'));
+  [[1,'Première boîte'],[5,'5 boîtes'],[10,'10 boîtes'],[25,'25 boîtes'],[50,'50 boîtes']]
+    .forEach(([g,l],i)=>tier('s'+g,l,IC.box,[140,190,212,268,0][i],n,g,pl(g,'boîte')));
+  [[3,'Explorateur'],[5,'5 univers'],[10,'Globe-trotteur']].forEach(([g,l],i)=>tier('u'+g,l,IC.globe,[190,228,96][i],unis.length,g,g+' univers'));
+  [[1,'Première figurine'],[10,'10 figurines'],[25,'Le gang'],[50,'Toute une ville']].forEach(([g,l],i)=>tier('f'+g,l,IC.fig,[48,24,0,330][i],figs,g,pl(g,'figurine')));
+  tier('big1000','Gros chantier',IC.crane,24,maxSet,1000,'un set de 1 000 pièces');
+  tier('big3000','Méga-construction',IC.crane,0,maxSet,3000,'un set de 3 000 pièces');
+  tier('vintage','Vintage',IC.clock,28,S.sets.some(s=>s.year&&s.year<2000)?1:0,1,'un set d’avant 2000');
+  tier('det1','Détective des briques',IC.eye,212,det,1,'reconnaître une pièce');
+  tier('det10','Super détective',IC.eye,268,det,10,'reconnaître 10 pièces');
+  for(const u of unis){const first=S.sets.filter(s=>(s.universe||s.theme)===u).sort((a,b)=>a.added-b.added)[0];
+    L.push({id:'first:'+u,label:'Premier set '+u,ic:IC.star,h:hue(u),got:true,val:1,goal:1,txt:first?first.name:'',when:first&&first.added})}
+  return L;
+}
+const medal=bd=>`<span class="medal" style="--h:${bd.h}">${bd.ic}</span>`;
+function badgeHTML(bd){
+  return `<button class="badge${bd.got?'':' off'}" data-b="${esc(bd.id)}" aria-label="${esc(bd.label)}${bd.got?'':', à débloquer'}">${medal(bd)}<b>${esc(bd.label)}</b>
+    ${bd.got?`<small>${esc(bd.txt)}</small>`:`<div class="prog"><i style="width:${Math.min(100,Math.round(bd.val/bd.goal*100))}%"></i></div><small>${fmt(Math.min(bd.val,bd.goal))} / ${fmt(bd.goal)}</small>`}</button>`;
+}
+function badgesStrip(){
+  const L=badgeList(),got=L.filter(b=>b.got),next=L.filter(b=>!b.got).sort((a,b)=>b.val/b.goal-a.val/a.goal).slice(0,2);
+  return `<div class="headrow"><h3>Badges</h3><button id="allBadges" class="close" style="padding:0;min-height:32px">${got.length} sur ${L.length} · Tout voir</button></div>
+    <div class="badges">${[...got.slice().reverse(),...next].map(badgeHTML).join('')}</div>`;
+}
+function openBadges(){
+  const L=badgeList(),got=L.filter(b=>b.got),todo=L.filter(b=>!b.got);
+  openSheet('Badges',`<p class="sub" style="margin:4px 4px 8px">${got.length} badge${got.length>1?'s':''} débloqué${got.length>1?'s':''} sur ${L.length}</p>
+    <div class="bgrid">${got.map(badgeHTML).join('')}</div>${todo.length?`<h2>À débloquer</h2><div class="bgrid">${todo.map(badgeHTML).join('')}</div>`:''}`);
+}
+let toastTimer=null;
+function checkBadges(){
+  let seen;try{seen=JSON.parse(localStorage.getItem('legos-badges')||'null')}catch(_){seen=null}
+  const got=badgeList().filter(b=>b.got);
+  const ids=got.map(b=>b.id);
+  if(seen===null){try{localStorage.setItem('legos-badges',JSON.stringify(ids))}catch(_){}
+    if(!got.length)return;}
+  const fresh=seen===null?got:got.filter(b=>!seen.includes(b.id));
+  if(!fresh.length)return;
+  try{localStorage.setItem('legos-badges',JSON.stringify(ids))}catch(_){}
+  const bd=fresh[fresh.length-1];
+  let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}
+  t.innerHTML=`${medal(bd)}<div><b>${fresh.length>1?`${fresh.length} nouveaux badges !`:'Nouveau badge !'}</b><span>${esc(bd.label)}</span></div>`;
+  requestAnimationFrame(()=>t.classList.add('on'));confetti();
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),3600);
+  t.onclick=()=>{t.classList.remove('on');openBadges()};
+}
+
+/* ---------- Reconnaître une pièce (Brickognize) ---------- */
+function recoBtn(){return `<label class="reco"><input type="file" id="recoIn" accept="image/*" capture="environment" class="hidden">
+  <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="12" width="40" height="28" rx="6"/><path d="M16 12l3-5h10l3 5"/><circle cx="24" cy="26" r="8"/></svg>
+  <span><b>Reconnaître une pièce</b><small>Prends en photo une pièce posée seule</small></span></label>`}
+function bindReco(){const i=$('#recoIn');if(i)i.onchange=e=>{const f=e.target.files[0];if(f)recognize(f);e.target.value=''}}
+async function shrink(file,side){
+  const url=URL.createObjectURL(file);
+  try{const img=new Image();img.src=url;await img.decode();
+    const k=Math.min(1,side/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(r,'image/jpeg',.88));
+  }finally{URL.revokeObjectURL(url)}
+}
+const rbIdCache={};
+async function rbFromBricklink(id){
+  if(rbIdCache[id])return rbIdCache[id];
+  let nums=[id];
+  if(S.key){try{const j=await rb(`/parts/?bricklink_id=${encodeURIComponent(id)}&page_size=20`);nums=[...new Set([id,...j.results.map(p=>p.part_num)])]}catch(_){}}
+  return rbIdCache[id]=nums;
+}
+async function recognize(file){
+  openSheet('Pièce mystère',`<img id="recoPrev" class="scanprev" alt="Photo de la pièce"><div class="status" id="rst" role="status">Analyse de la photo…</div><div id="rres"></div>
+    <p class="note" style="margin-top:16px">Astuce : pose la pièce seule sur un fond uni et clair. Reconnaissance par Brickognize.</p>`);
+  const st=$('#rst'),out=$('#rres');$('#recoPrev').src=URL.createObjectURL(file);
+  try{
+    const blob=await shrink(file,1024);const fd=new FormData();fd.append('query_image',blob,'piece.jpg');
+    let r;try{r=await fetch('https://api.brickognize.com/predict/parts/',{method:'POST',body:fd})}catch(_){throw new Error('Le service de reconnaissance ne répond pas. Vérifie ta connexion.')}
+    if(!r.ok)throw new Error('Le service de reconnaissance a renvoyé une erreur ('+r.status+').');
+    const j=await r.json();const items=(j.items||[]).slice(0,3);
+    if(!items.length){st.className='status err';st.textContent="Je n'ai pas reconnu de pièce. Essaie avec une photo plus nette, la pièce seule.";return}
+    st.textContent='Je cherche dans les boîtes de Léon…';
+    const t=totals();const byPn=new Map();
+    for(const e of t.map.values()){if(!byPn.has(e.pn))byPn.set(e.pn,[]);byPn.get(e.pn).push(e)}
+    const rows=[];
+    for(const it of items){
+      const nums=await rbFromBricklink(it.id);
+      const owned=nums.flatMap(n=>byPn.get(n)||[]);
+      rows.push({it,owned});
+    }
+    const best=rows[0];
+    st.className='status';
+    st.textContent=best.owned.length?'Trouvée dans ta collection !':(best.it.score>.6?'Je pense que c’est cette pièce :':'Peut-être une de ces pièces :');
+    out.innerHTML=`<div class="group">${rows.map(({it,owned})=>{
+      const q=owned.reduce((a,e)=>a+e.qty,0),sets=[...new Set(owned.flatMap(e=>[...e.sets]))];
+      const cols=owned.map(e=>`<span class="brick" style="background:#${esc(e.rgb)};color:#${esc(e.rgb)}"></span>${esc(e.cname)} ×${fmt(e.qty)}`).join(' · ');
+      const bl=(it.external_sites||[]).find(x=>x.name==='bricklink');
+      return `<div class="row hit"><img src="${esc(it.img_url)}" alt="">
+        <span class="grow"><b>${esc(it.name)}</b><small>${esc(it.id)}${it.category?' · '+esc(it.category):''}</small>
+        ${q?`<span class="own">Léon en a ${fmt(q)}</span><small style="margin-top:6px">${cols}</small><small>Dans : ${esc(sets.join(', '))}</small>`:'<span class="own no">Pas dans ses boîtes</span>'}
+        ${bl?`<small><a href="${esc(bl.url)}" target="_blank" rel="noopener">Voir sur BrickLink</a></small>`:''}</span>
+        <span class="score">${Math.round(it.score*100)} %</span></div>`}).join('')}</div>`;
+    S.detective=(+(S.detective||0))+1;save();renderSets();
+  }catch(err){st.className='status err';st.textContent=err.message}
+}
+
 /* ---------- Base de données familiale (Firebase) ---------- */
 const FB_CFG={apiKey:"AIzaSyBxE5qW5ekz_l-mBYoo3iJo-B6abWW3f0E",authDomain:"legos-de-leon.firebaseapp.com",projectId:"legos-de-leon",storageBucket:"legos-de-leon.firebasestorage.app",messagingSenderId:"173971462639",appId:"1:173971462639:web:bdd0846704fc6b4ce43e1a"};
 const FBV='10.12.2',FBU=`https://www.gstatic.com/firebasejs/${FBV}/`;
 let fb=null,unsub=null;const cloud={user:null,state:'loading',msg:''};
-const toCloud=x=>{const {inv,...r}=x;return {...r,invJson:JSON.stringify(inv||[])}};
-const fromCloud=d=>{const {invJson,...r}=d;let inv=[];try{inv=JSON.parse(invJson||'[]')}catch(_){}return {...r,inv}};
+const toCloud=x=>{const {inv,figs,...r}=x;const o={...r,invJson:JSON.stringify(inv||[])};if(figs)o.figsJson=JSON.stringify(figs);return o};
+const fromCloud=d=>{const {invJson,figsJson,...r}=d;let inv=[];try{inv=JSON.parse(invJson||'[]')}catch(_){}const o={...r,inv};if(figsJson){try{o.figs=JSON.parse(figsJson)}catch(_){}}return o};
 const docId=n=>String(n).replace(/\//g,'_');
 const cloudOn=()=>fb&&cloud.user&&cloud.state!=='err';
 function cloudErr(e){
@@ -647,7 +884,7 @@ async function cloudStart(){
       if(!S.cloudSynced){const have=new Set(remote.map(x=>x.num));
         for(const x of S.sets)if(!have.has(x.num)){cloudPut(x);remote.push(x)}}
       S.cloudSynced=true;}
-    S.sets=remote;save();renderSets();renderParts();
+    S.sets=remote;save();renderSets();renderParts();renderFigs();
     cloud.state='on';renderCloud();migrate();
   },cloudErr);
 }
@@ -695,7 +932,7 @@ keyIn.onchange=()=>{S.key=keyIn.value.trim();save();cloudKey();renderSets();migr
 $('#exportBtn').onclick=()=>{
   const data=JSON.stringify({version:1,exported:new Date().toLocaleString('fr-FR'),sets:S.sets});
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
-  const d=new Date();a.download=`legos-de-leon-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+  const d=new Date();a.download=`lego-de-leon-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
   document.body.appendChild(a);a.click();a.remove();
   $('#saveNote').textContent='Sauvegarde exportée.';
 };
@@ -710,7 +947,7 @@ $('#importIn').onchange=async e=>{
   e.target.value='';
 };
 
-renderSets();renderParts();renderCloud();migrate();fbInit();
+renderSets();renderParts();renderFigs();renderCloud();migrate();fbInit();
 }
 </script>
 </body>

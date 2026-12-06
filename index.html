@@ -140,7 +140,7 @@ a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
 </style>
 <main id="v-sets" class="view" style="padding-top:0">
   <header class="hero">
-    <div class="top"><button class="iconbtn" id="addBtn" aria-label="Ajouter un set" style="background:rgba(255,255,255,.55)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="top"><button class="iconbtn" id="burstBtn" aria-label="Scan en continu" style="background:rgba(255,255,255,.55)"><svg viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 012-2h3M16 3h3a2 2 0 012 2v3M21 16v3a2 2 0 01-2 2h-3M8 21H5a2 2 0 01-2-2v-3M7 12h10"/></svg></button><button class="iconbtn" id="addBtn" aria-label="Ajouter un set" style="background:rgba(255,255,255,.55)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
     <h1>Les Légo de Léon</h1>
     <p id="heroLine">Toutes ses boîtes, toutes ses pièces.</p>
     <div id="cloudBanner"></div>
@@ -305,10 +305,46 @@ a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
 .tile .noimg{display:block;width:100%;height:100%;background:#eee;border-radius:8px}
 .tile .tq{position:absolute;right:5px;top:5px;background:rgba(27,27,31,.82);color:#fff;font:700 12px var(--round);border-radius:10px;padding:1px 7px}
 .tile .tc{position:absolute;left:0;right:0;bottom:0;height:7px;box-shadow:inset 0 1px 0 rgba(0,0,0,.15)}
+.burstbtn{display:flex;align-items:center;gap:16px;width:100%;border:0;text-align:left;background:var(--red);color:#fff;border-radius:18px;padding:18px;cursor:pointer;box-shadow:0 4px 0 #8f0007}
+.burstbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #8f0007}
+.burstbtn svg{width:46px;height:46px;flex:none;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round}
+.burstbtn b{display:block;font:700 21px var(--round)}.burstbtn small{display:block;font-size:15px;opacity:.88;margin-top:2px}
+.burst{position:fixed;inset:0;z-index:40;background:#000;color:#fff;overflow:hidden}
+.burst video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bshade{position:absolute;inset:0;pointer-events:none}
+.bframe{position:absolute;left:8%;right:8%;top:30%;height:24%;border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45);transition:box-shadow .2s}
+.bframe i{position:absolute;width:34px;height:34px;border:5px solid #ffd500}
+.bframe i:nth-child(1){left:-3px;top:-3px;border-right:0;border-bottom:0;border-radius:18px 0 0 0}
+.bframe i:nth-child(2){right:-3px;top:-3px;border-left:0;border-bottom:0;border-radius:0 18px 0 0}
+.bframe i:nth-child(3){left:-3px;bottom:-3px;border-right:0;border-top:0;border-radius:0 0 0 18px}
+.bframe i:nth-child(4){right:-3px;bottom:-3px;border-left:0;border-top:0;border-radius:0 0 18px 0}
+.bline{position:absolute;left:6%;right:6%;height:3px;border-radius:2px;background:rgba(255,213,0,.85);top:50%;animation:sweep 1.6s ease-in-out infinite alternate}
+@keyframes sweep{from{top:12%}to{top:88%}}
+.bframe.hit{box-shadow:0 0 0 100vmax rgba(0,166,80,.35)}.bframe.hit i{border-color:#30d158}
+.btop{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:calc(var(--sat) + 10px) 16px 10px}
+.bclose{border:0;background:rgba(0,0,0,.55);color:#fff;font:600 17px -apple-system,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.bcount{background:#ffd500;color:#1b1400;font:700 16px var(--round);padding:8px 14px;border-radius:20px}
+.bhint{position:absolute;left:0;right:0;top:calc(30% - 52px);text-align:center;margin:0;font:600 17px var(--round);text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.btoasts{position:absolute;left:12px;right:12px;bottom:calc(var(--sab) + 18px);display:flex;flex-direction:column-reverse;gap:10px}
+.btoast{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.96);color:#1b1b1f;border-radius:18px;padding:10px 14px 10px 10px;box-shadow:0 10px 24px rgba(0,0,0,.35);animation:pop .35s cubic-bezier(.3,1.5,.5,1)}
+.btoast img{width:52px;height:44px;object-fit:contain;background:#fff;border-radius:8px;flex:none}
+.btoast .ic{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;flex:none;font:700 22px var(--round);color:#fff}
+.btoast.ok .ic{background:#00a650}.btoast.dup .ic{background:#ff9f0a}.btoast.wait .ic{background:#0069b4}.btoast.err .ic{background:#d70015}
+.btoast b{display:block;font:700 16px var(--round)}.btoast span{display:block;font-size:13px;color:#55555c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btoast div{min-width:0}
+@keyframes pop{from{transform:translateY(30px) scale(.9);opacity:0}to{transform:none;opacity:1}}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
 .confetti i{position:absolute;top:-20px;width:14px;height:9px;border-radius:2px;animation:fall 1.6s cubic-bezier(.3,.6,.5,1) forwards}
 @keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
 </style>
+<section class="burst hidden" id="burst" role="dialog" aria-modal="true" aria-label="Scan en continu">
+  <video id="bvid" playsinline muted autoplay></video>
+  <div class="bshade"></div>
+  <div class="bframe" id="bframe"><i></i><i></i><i></i><i></i><span class="bline"></span></div>
+  <div class="btop"><button class="bclose" id="bclose">Terminer</button><span class="bcount" id="bcount">0 ajouté</span></div>
+  <p class="bhint" id="bhint">Vise le numéro du set dans le cadre</p>
+  <div class="btoasts" id="btoasts" aria-live="polite"></div>
+</section>
 <div class="scrim hidden" id="scrim"></div>
 <section class="sheet hidden" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
   <div class="grab"></div>
@@ -541,19 +577,25 @@ function confetti(){
 }
 
 /* ---------- Ajout (saisie ou scan) ---------- */
+async function buildSet(num,say,pre){
+  const s=pre||await rb(`/sets/${encodeURIComponent(num)}/`);
+  const tu=await themeInfo(s.theme_id);
+  say(`${s.name} : on compte les pièces…`);
+  const parts=await rbAll(`/sets/${encodeURIComponent(num)}/parts/?page_size=1000&inc_minifig_parts=1`,(n,c)=>say(`${s.name} : ${fmt(n)} / ${fmt(c)} sortes de pièces…`));
+  const inv=parts.map(p=>[p.part.part_num,p.part.name,p.color.name,p.color.rgb,p.quantity,p.is_spare?1:0,p.part.part_img_url||'']);
+  let figs=[];try{say(`${s.name} : on cherche les figurines…`);figs=await fetchFigs(num)}catch(_){figs=null}
+  return {num:s.set_num,name:s.name,year:s.year,theme:tu.theme,themeId:s.theme_id,universe:tu.universe,numParts:s.num_parts,img:s.set_img_url||'',url:s.set_url||'',inv,figs,added:Date.now()};
+}
+function storeSet(set){
+  if(S.sets.some(x=>x.num===set.num))return false;
+  S.sets.push(set);save();cloudPut(set);justAdded=set.num;renderSets();renderParts();renderFigs();return true;
+}
 async function addSet(num,st,lock){
   if(S.sets.some(s=>s.num===num)){st.className='status err';st.textContent="Cette boîte est déjà sur l'étagère.";return false}
   lock(true);st.className='status';st.textContent='Recherche de la boîte…';
   try{
-    const s=await rb(`/sets/${encodeURIComponent(num)}/`);
-    const tu=await themeInfo(s.theme_id);
-    st.textContent=`${s.name} : on compte les pièces…`;
-    const parts=await rbAll(`/sets/${encodeURIComponent(num)}/parts/?page_size=1000&inc_minifig_parts=1`,(n,c)=>st.textContent=`${s.name} : ${fmt(n)} / ${fmt(c)} sortes de pièces…`);
-    const inv=parts.map(p=>[p.part.part_num,p.part.name,p.color.name,p.color.rgb,p.quantity,p.is_spare?1:0,p.part.part_img_url||'']);
-    let figs=[];try{st.textContent=`${s.name} : on cherche les figurines…`;figs=await fetchFigs(num)}catch(_){figs=null}
-    const set={num:s.set_num,name:s.name,year:s.year,theme:tu.theme,themeId:s.theme_id,universe:tu.universe,numParts:s.num_parts,img:s.set_img_url||'',url:s.set_url||'',inv,figs,added:Date.now()};
-    S.sets.push(set);save();cloudPut(set);justAdded=set.num;renderSets();renderParts();renderFigs();
-    confetti();openSet(set.num);return true;
+    const set=await buildSet(num,t=>st.textContent=t);
+    storeSet(set);confetti();openSet(set.num);return true;
   }catch(err){st.className='status err';st.textContent=err.message;lock(false);return false}
 }
 
@@ -632,7 +674,9 @@ async function scanFile(file){
 function openAdd(){
   if(!S.key){show('settings');$('#key').focus();return}
   openSheet('Nouvelle boîte',`
-    <label class="scanbtn">
+    <button class="burstbtn" id="burstGo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 16V10a4 4 0 014-4h6M32 6h6a4 4 0 014 4v6M42 32v6a4 4 0 01-4 4h-6M16 42h-6a4 4 0 01-4-4v-6"/><path d="M14 24h20"/></svg>
+      <span><b>Scan en continu</b><small>Passe devant les boîtes, l'app ajoute toute seule</small></span></button>
+    <label class="scanbtn" style="margin-top:12px">
       <input type="file" id="cam" accept="image/*" capture="environment" class="hidden">
       <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="12" width="40" height="28" rx="6"/><path d="M16 12l3-5h10l3 5"/><circle cx="24" cy="26" r="8"/></svg>
       <span><b>Scanner la boîte</b><small>Prends en photo le numéro du set</small></span>
@@ -647,6 +691,7 @@ function openAdd(){
     </form>
     <p class="note">Le numéro est imprimé en gros sur le devant de la boîte et sur la couverture de la notice.</p>`);
   $('#cam').onchange=e=>{const f=e.target.files[0];if(f)scanFile(f);e.target.value=''};
+  $('#burstGo').onclick=()=>{closeSheet();startBurst()};
   $('#addForm').onsubmit=e=>{
     e.preventDefault();
     const raw=$('#num').value;if(!raw.trim())return;
@@ -688,6 +733,107 @@ function openSet(num){
       <p class="note" style="margin:8px 4px 0">Créations de la communauté Rebrickable. Certaines notices sont payantes.</p>`;
   }).catch(err=>{const el=$('#mocs');if(el)el.innerHTML=`<p class="status err">${esc(err.message)}</p>`});
 }
+
+/* ---------- Scan en continu ---------- */
+const B={on:false,stream:null,busy:false,frame:0,hits:new Map(),bad:new Set(),cool:new Map(),queue:[],adding:false,added:0,ac:null};
+function beep(f,d){try{B.ac=B.ac||new (window.AudioContext||window.webkitAudioContext)();const o=B.ac.createOscillator(),g=B.ac.createGain();o.frequency.value=f;o.connect(g);g.connect(B.ac.destination);g.gain.setValueAtTime(.18,B.ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,B.ac.currentTime+d);o.start();o.stop(B.ac.currentTime+d)}catch(_){}}
+function btoast(kind,title,sub,img,id){
+  const box=$('#btoasts');let el=id&&box.querySelector(`[data-id="${CSS.escape(id)}"]`);
+  const ic={ok:'✓',dup:'=',wait:'…',err:'!'}[kind];
+  const html=`${img?`<img src="${esc(img)}" alt="">`:''}<span class="ic">${ic}</span><div><b>${esc(title)}</b><span>${esc(sub||'')}</span></div>`;
+  if(!el){el=document.createElement('div');if(id)el.dataset.id=id;box.prepend(el)}
+  el.className='btoast '+kind;el.innerHTML=html;
+  while(box.children.length>3)box.lastElementChild.remove();
+  clearTimeout(el._t);el._t=setTimeout(()=>el.remove(),kind==='wait'?20000:4500);
+}
+function bcount(){$('#bcount').textContent=`${B.added} ajouté${B.added>1?'s':''}`}
+async function startBurst(){
+  if(!S.key){show('settings');$('#key').focus();return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){openAdd();return}
+  const ov=$('#burst');ov.classList.remove('hidden');B.on=true;B.added=0;bcount();$('#btoasts').innerHTML='';
+  $('#bhint').textContent='Ouverture de la caméra…';
+  beep(1,.01);
+  try{
+    B.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
+    const v=$('#bvid');v.srcObject=B.stream;await v.play().catch(()=>{});
+  }catch(e){$('#bhint').textContent="Impossible d'ouvrir la caméra. Autorise-la dans les réglages du navigateur.";return}
+  $('#bhint').textContent='Chargement de la lecture des chiffres…';
+  try{
+    const w=await getWorker();
+    await w.setParameters({tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'11'});
+  }catch(e){$('#bhint').textContent=e.message||'Lecture des chiffres indisponible.';return}
+  if(!B.on)return;
+  $('#bhint').textContent='Vise le numéro du set dans le cadre';
+  burstLoop();
+}
+async function stopBurst(){
+  B.on=false;
+  if(B.stream){B.stream.getTracks().forEach(t=>t.stop());B.stream=null}
+  $('#bvid').srcObject=null;$('#burst').classList.add('hidden');
+  try{if(worker)await worker.setParameters({tessedit_char_whitelist:'',tessedit_pageseg_mode:'3'})}catch(_){}
+  if(B.added){renderSets();show('sets')}
+}
+$('#bclose').onclick=stopBurst;
+function grabFrame(invert){
+  const v=$('#bvid'),f=$('#bframe');if(!v.videoWidth)return null;
+  const vr=v.getBoundingClientRect(),fr=f.getBoundingClientRect();
+  const sc=Math.max(vr.width/v.videoWidth,vr.height/v.videoHeight);
+  const ox=(vr.width-v.videoWidth*sc)/2,oy=(vr.height-v.videoHeight*sc)/2;
+  const sx=(fr.left-vr.left-ox)/sc,sy=(fr.top-vr.top-oy)/sc,sw=fr.width/sc,sh=fr.height/sc;
+  const k=Math.min(1,900/sw);const c=document.createElement('canvas');c.width=Math.round(sw*k);c.height=Math.round(sh*k);
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+  for(let i=0;i<p.length;i+=4){let g=.299*p[i]+.587*p[i+1]+.114*p[i+2];g=(g-128)*1.5+128;if(invert)g=255-g;g=g<0?0:g>255?255:g;p[i]=p[i+1]=p[i+2]=g}
+  x.putImageData(d,0,0);return c;
+}
+async function burstLoop(){
+  while(B.on){
+    const c=grabFrame(B.frame++%2===1);
+    if(!c){await new Promise(r=>setTimeout(r,200));continue}
+    try{const {data}=await worker.recognize(c);if(B.on)handleWords(data.words||[])}catch(_){}
+    await new Promise(r=>setTimeout(r,60));
+  }
+}
+function handleWords(words){
+  const now=Date.now();
+  for(const w of words){
+    const t=(w.text||'').replace(/\D/g,'');
+    if(t.length<4||t.length>7||w.confidence<55)continue;
+    const h=B.hits.get(t)||[];const recent=h.filter(x=>now-x<5000);recent.push(now);B.hits.set(t,recent);
+    const strong=w.confidence>=85&&t.length===5;
+    if(recent.length>=2||strong)candidate(t);
+  }
+}
+async function candidate(n){
+  const now=Date.now();
+  if(B.bad.has(n)||(B.cool.get(n)||0)>now)return;
+  B.cool.set(n,now+10000);
+  const num=n+'-1';
+  const have=S.sets.find(x=>x.num===num);
+  if(have){btoast('dup','Déjà sur l’étagère',`${shortNum(have.num)} · ${have.name}`,have.img);beep(330,.15);flash();return}
+  if(B.queue.includes(num))return;
+  let info;
+  try{info=await rb(`/sets/${encodeURIComponent(num)}/`)}catch(e){if(/introuvable/.test(e.message)){B.bad.add(n);return}btoast('err',n,e.message);return}
+  flash();beep(880,.12);
+  btoast('wait','Trouvé ! Ajout en cours…',`${n} · ${info.name}`,info.set_img_url,num);
+  B.queue.push(num);runQueue(info);
+}
+const preInfo={};
+async function runQueue(info){
+  if(info)preInfo[info.set_num]=info;
+  if(B.adding)return;B.adding=true;
+  while(B.queue.length){
+    const num=B.queue[0];
+    try{
+      if(S.sets.some(x=>x.num===num)){btoast('dup','Déjà sur l’étagère',num,null,num)}
+      else{const set=await buildSet(num,()=>{},preInfo[num]);storeSet(set);B.added++;bcount();
+        btoast('ok','Ajouté !',`${shortNum(set.num)} · ${set.name}`,set.img,num);beep(1320,.18);if(!B.on)confetti()}
+    }catch(e){btoast('err','Échec pour '+shortNum(num),e.message,null,num)}
+    B.queue.shift();
+  }
+  B.adding=false;
+}
+function flash(){const f=$('#bframe');f.classList.add('hit');setTimeout(()=>f.classList.remove('hit'),500)}
 
 /* ---------- Figurines ---------- */
 function allFigs(){
@@ -925,6 +1071,7 @@ function show(v){
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 $('#addBtn').onclick=openAdd;
+$('#burstBtn').onclick=startBurst;
 
 /* ---------- Réglages ---------- */
 const keyIn=$('#key');keyIn.value=S.key;

@@ -143,6 +143,7 @@ a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
     <div class="top"><button class="iconbtn" id="addBtn" aria-label="Ajouter un set" style="background:rgba(255,255,255,.55)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
     <h1>Les Légos de Léon</h1>
     <p id="heroLine">Toutes ses boîtes, toutes ses pièces.</p>
+    <div id="cloudBanner"></div>
     <div class="pile" id="pile" aria-hidden="true"></div>
     <div id="heroCta"></div>
   </header>
@@ -174,6 +175,9 @@ a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
 <main id="v-settings" class="view hidden">
   <div class="top"></div>
   <h1>Réglages</h1>
+  <h2>Collection partagée</h2>
+  <div class="group" id="cloudBox"></div>
+  <p class="note" id="cloudNote">La collection est enregistrée dans la base de la famille et se synchronise sur tous vos appareils.</p>
   <h2>Rebrickable</h2>
   <div class="group">
     <label class="row"><span>Clé API</span><input type="password" id="key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Coller la clé"></label>
@@ -240,6 +244,10 @@ a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
 .cand[disabled]{opacity:.55;cursor:default}.cand[disabled] .plus{background:var(--ok)}
 .or{display:flex;align-items:center;gap:12px;color:var(--ink2);font-size:13px;margin:22px 4px 12px}
 .or::before,.or::after{content:"";flex:1;border-top:.5px solid var(--sep)}
+.cloudbtn{width:100%;border:0;background:none;text-align:left;cursor:pointer;font-weight:500}
+.dot{width:10px;height:10px;border-radius:5px;flex:none;background:var(--ink2)}.dot.on{background:var(--ok)}.dot.err{background:var(--danger)}.dot.sync{background:#ff9f0a}
+.cloudpill{position:relative;display:flex;align-items:center;gap:10px;margin-top:14px;min-height:44px;padding:8px 16px;border:0;border-radius:22px;background:rgba(255,255,255,.75);color:#1b1400;font:600 15px -apple-system,system-ui,sans-serif;cursor:pointer;text-align:left;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+@media (prefers-color-scheme:dark){.cloudpill{background:rgba(255,255,255,.12);color:var(--sun-ink)}}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
 .confetti i{position:absolute;top:-20px;width:14px;height:9px;border-radius:2px;animation:fall 1.6s cubic-bezier(.3,.6,.5,1) forwards}
 @keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
@@ -313,7 +321,7 @@ async function migrate(){
     if(s.universe)continue;
     try{
       const id=s.themeId||(await rb(`/sets/${encodeURIComponent(s.num)}/`)).theme_id;
-      const tu=await themeInfo(id);s.themeId=id;s.universe=tu.universe;save();renderSets();
+      const tu=await themeInfo(id);s.themeId=id;s.universe=tu.universe;save();cloudPut(s);renderSets();
     }catch(_){break}
     await new Promise(r=>setTimeout(r,300));
   }
@@ -460,7 +468,7 @@ async function addSet(num,st,lock){
     const parts=await rbAll(`/sets/${encodeURIComponent(num)}/parts/?page_size=1000&inc_minifig_parts=1`,(n,c)=>st.textContent=`${s.name} : ${fmt(n)} / ${fmt(c)} sortes de pièces…`);
     const inv=parts.map(p=>[p.part.part_num,p.part.name,p.color.name,p.color.rgb,p.quantity,p.is_spare?1:0,p.part.part_img_url||'']);
     const set={num:s.set_num,name:s.name,year:s.year,theme:tu.theme,themeId:s.theme_id,universe:tu.universe,numParts:s.num_parts,img:s.set_img_url||'',url:s.set_url||'',inv,added:Date.now()};
-    S.sets.push(set);save();justAdded=set.num;renderSets();renderParts();
+    S.sets.push(set);save();cloudPut(set);justAdded=set.num;renderSets();renderParts();
     confetti();openSet(set.num);return true;
   }catch(err){st.className='status err';st.textContent=err.message;lock(false);return false}
 }
@@ -584,7 +592,7 @@ function openSet(num){
   const rm=$('#rm');let armed=false;
   rm.onclick=()=>{
     if(!armed){armed=true;rm.textContent='Confirmer le retrait';rm.style.background='var(--danger)';rm.style.color='#fff';setTimeout(()=>{if(armed){armed=false;rm.textContent="Retirer de l'étagère";rm.style.background='';rm.style.color=''}},4000);return}
-    S.sets=S.sets.filter(x=>x.num!==num);save();renderSets();renderParts();closeSheet();
+    S.sets=S.sets.filter(x=>x.num!==num);save();cloudDel(num);renderSets();renderParts();closeSheet();
   };
   rb(`/sets/${encodeURIComponent(num)}/alternates/?page_size=24`).then(j=>{
     const el=$('#mocs');if(!el)return;
@@ -593,6 +601,83 @@ function openSet(num){
       ${m.moc_img_url?`<img src="${esc(m.moc_img_url)}" alt="" loading="lazy">`:''}<div>${esc(m.name)}<br><span>${fmt(m.num_parts)} pcs${m.designer_name?' · '+esc(m.designer_name):''}</span></div></a>`).join('')}</div>
       <p class="note" style="margin:8px 4px 0">Créations de la communauté Rebrickable. Certaines notices sont payantes.</p>`;
   }).catch(err=>{const el=$('#mocs');if(el)el.innerHTML=`<p class="status err">${esc(err.message)}</p>`});
+}
+
+/* ---------- Base de données familiale (Firebase) ---------- */
+const FB_CFG={apiKey:"AIzaSyBxE5qW5ekz_l-mBYoo3iJo-B6abWW3f0E",authDomain:"legos-de-leon.firebaseapp.com",projectId:"legos-de-leon",storageBucket:"legos-de-leon.firebasestorage.app",messagingSenderId:"173971462639",appId:"1:173971462639:web:bdd0846704fc6b4ce43e1a"};
+const FBV='10.12.2',FBU=`https://www.gstatic.com/firebasejs/${FBV}/`;
+let fb=null,unsub=null;const cloud={user:null,state:'loading',msg:''};
+const toCloud=x=>{const {inv,...r}=x;return {...r,invJson:JSON.stringify(inv||[])}};
+const fromCloud=d=>{const {invJson,...r}=d;let inv=[];try{inv=JSON.parse(invJson||'[]')}catch(_){}return {...r,inv}};
+const docId=n=>String(n).replace(/\//g,'_');
+const cloudOn=()=>fb&&cloud.user&&cloud.state!=='err';
+function cloudErr(e){
+  cloud.state='err';
+  cloud.msg=e&&e.code==='permission-denied'?"Ce compte Google n'a pas accès à la collection de Léon. Demande à David de l'ajouter."
+    :"Synchronisation impossible pour l'instant ("+((e&&(e.code||e.message))||'erreur')+").";
+  renderCloud();
+}
+function cloudPut(x){if(cloudOn())fb.F.setDoc(fb.F.doc(fb.col,docId(x.num)),toCloud(x)).catch(cloudErr)}
+function cloudDel(n){if(cloudOn())fb.F.deleteDoc(fb.F.doc(fb.col,docId(n))).catch(cloudErr)}
+function cloudKey(){if(cloudOn()&&S.key)fb.F.setDoc(fb.fam,{key:S.key},{merge:true}).catch(cloudErr)}
+async function fbInit(){
+  try{
+    const [A,Au,F]=await Promise.all([import(FBU+'firebase-app.js'),import(FBU+'firebase-auth.js'),import(FBU+'firebase-firestore.js')]);
+    const app=A.initializeApp(FB_CFG);
+    const auth=Au.getAuth(app);
+    let db;try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(_){db=F.getFirestore(app)}
+    fb={Au,F,auth,db,fam:F.doc(db,'families','leon'),col:F.collection(db,'families','leon','sets')};
+    Au.getRedirectResult(auth).catch(e=>{if(e&&e.code)cloudErr(e)});
+    Au.onAuthStateChanged(auth,u=>{cloud.user=u;if(unsub){unsub();unsub=null}
+      if(u)cloudStart();else{cloud.state='out';renderCloud()}});
+  }catch(e){cloud.state='unavailable';renderCloud()}
+}
+async function cloudStart(){
+  cloud.state='sync';renderCloud();
+  const F=fb.F;
+  try{
+    const fam=await F.getDoc(fb.fam);const d=fam.exists()?fam.data():{};
+    if(d.key&&d.key!==S.key){S.key=d.key;keyIn.value=S.key;save()}
+    else if(!d.key&&S.key)await F.setDoc(fb.fam,{key:S.key},{merge:true});
+  }catch(e){return cloudErr(e)}
+  let first=true;
+  unsub=F.onSnapshot(fb.col,snap=>{
+    const remote=snap.docs.map(x=>fromCloud(x.data()));
+    if(first){first=false;
+      if(!S.cloudSynced){const have=new Set(remote.map(x=>x.num));
+        for(const x of S.sets)if(!have.has(x.num)){cloudPut(x);remote.push(x)}}
+      S.cloudSynced=true;}
+    S.sets=remote;save();renderSets();renderParts();
+    cloud.state='on';renderCloud();migrate();
+  },cloudErr);
+}
+async function signIn(){
+  if(!fb)return;
+  const p=new fb.Au.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  try{await fb.Au.signInWithPopup(fb.auth,p)}
+  catch(e){
+    const c=(e&&e.code)||'';
+    if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
+    if(/popup-blocked|operation-not-supported|web-storage/.test(c)){try{await fb.Au.signInWithRedirect(fb.auth,p)}catch(e2){cloudErr(e2)}}
+    else cloudErr(e);
+  }
+}
+function signOut(){if(fb){fb.Au.signOut(fb.auth);cloud.msg=''}}
+function renderCloud(){
+  const box=$('#cloudBox'),ban=$('#cloudBanner'),u=cloud.user;
+  const g='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M22 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.6a4.8 4.8 0 01-2.1 3.1v2.6h3.4c2-1.8 3.1-4.5 3.1-7.5z"/><path fill="#34A853" d="M12 22c2.8 0 5.2-.9 6.9-2.5l-3.4-2.6c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H2.7v2.7A10 10 0 0012 22z"/><path fill="#FBBC05" d="M6.2 13.6a6 6 0 010-3.8V7.1H2.7a10 10 0 000 9.2z"/><path fill="#EA4335" d="M12 6c1.5 0 2.9.5 4 1.5l3-3A10 10 0 002.7 7.1l3.5 2.7C7 7.8 9.3 6 12 6z"/></svg>';
+  let html='';
+  if(cloud.state==='loading')html='<div class="row"><span class="grow">Connexion à la base…</span></div>';
+  else if(cloud.state==='unavailable')html='<div class="row"><span class="grow">Base de données injoignable<small>La collection reste enregistrée sur cet appareil.</small></span></div>';
+  else if(!u)html=`<button class="row cloudbtn" id="signInBtn">${g}<span class="grow">Se connecter avec Google</span></button>`;
+  else html=`<div class="row"><span class="grow">${esc(u.email)}<small>${cloud.state==='on'?'Synchronisée':cloud.state==='sync'?'Synchronisation…':esc(cloud.msg)}</small></span><span class="dot ${cloud.state}"></span></div>
+    <button class="row cloudbtn" id="signOutBtn" style="color:var(--danger)"><span class="grow">Se déconnecter</span></button>`;
+  box.innerHTML=html;
+  ban.innerHTML=(cloud.state==='out'||(!u&&cloud.state!=='loading'&&cloud.state!=='unavailable'))?`<button class="cloudpill" id="signInBtn2">${g}<span>Se connecter pour retrouver la collection de la famille</span></button>`
+    :(u&&cloud.state==='err')?`<button class="cloudpill" id="goSettings"><span>${esc(cloud.msg)}</span></button>`:'';
+  [$('#signInBtn'),$('#signInBtn2')].forEach(b=>b&&(b.onclick=signIn));
+  const so=$('#signOutBtn');if(so)so.onclick=signOut;
+  const gs=$('#goSettings');if(gs)gs.onclick=()=>show('settings');
 }
 
 /* ---------- Navigation ---------- */
@@ -606,7 +691,7 @@ $('#addBtn').onclick=openAdd;
 
 /* ---------- Réglages ---------- */
 const keyIn=$('#key');keyIn.value=S.key;
-keyIn.onchange=()=>{S.key=keyIn.value.trim();save();renderSets();migrate()};
+keyIn.onchange=()=>{S.key=keyIn.value.trim();save();cloudKey();renderSets();migrate()};
 $('#exportBtn').onclick=()=>{
   const data=JSON.stringify({version:1,exported:new Date().toLocaleString('fr-FR'),sets:S.sets});
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
@@ -619,13 +704,13 @@ $('#importIn').onchange=async e=>{
   try{
     const j=JSON.parse(await f.text());if(!Array.isArray(j.sets))throw 0;
     const have=new Set(S.sets.map(s=>s.num));let n=0;
-    for(const s of j.sets)if(s&&s.num&&!have.has(s.num)){S.sets.push(s);n++}
+    for(const s of j.sets)if(s&&s.num&&!have.has(s.num)){S.sets.push(s);cloudPut(s);n++}
     save();renderSets();renderParts();$('#saveNote').textContent=`${n} boîte${n>1?'s':''} importée${n>1?'s':''}.`;
   }catch(_){$('#saveNote').textContent="Ce fichier n'est pas une sauvegarde de l'app."}
   e.target.value='';
 };
 
-renderSets();renderParts();migrate();
+renderSets();renderParts();renderCloud();migrate();fbInit();
 }
 </script>
 </body>

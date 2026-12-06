@@ -477,11 +477,11 @@ async function getWorker(){
   if(!worker)worker=await Tesseract.createWorker('eng',1,{logger:m=>progCb&&progCb(m)});
   return worker;
 }
-async function prepImage(file){
+async function prepImage(file,side){
   const url=URL.createObjectURL(file);
   try{
     const img=new Image();img.src=url;await img.decode();
-    const k=Math.min(1,2000/Math.max(img.naturalWidth,img.naturalHeight));
+    const k=Math.min(1,side/Math.max(img.naturalWidth,img.naturalHeight));
     const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
     const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);
     const d=x.getImageData(0,0,c.width,c.height),p=d.data;
@@ -490,15 +490,17 @@ async function prepImage(file){
     return c;
   }finally{URL.revokeObjectURL(url)}
 }
-function findNumbers(data){
+function findNumbers(pages){
   const best=new Map();
   const push=(n,score)=>{if(!best.has(n)||best.get(n)<score)best.set(n,score)};
+  for(const {data,H} of pages){
   for(const w of data.words||[]){
     const t=w.text.replace(/[Oo]/g,'0').replace(/[Il|]/g,'1');
-    const h=w.bbox.y1-w.bbox.y0;
+    const h=(w.bbox.y1-w.bbox.y0)/H*1000;
     for(const m of t.match(/\d{4,7}/g)||[])if(m.length===t.replace(/[^\d]/g,'').length||m.length>=5)push(m,h*(.5+w.confidence/200));
   }
   for(const m of (data.text||'').match(/\d{4,7}/g)||[])push(m,0);
+  }
   return [...best.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
 }
 async function scanFile(file){
@@ -506,14 +508,17 @@ async function scanFile(file){
   out.innerHTML='';st.className='status';
   try{
     prev.src=URL.createObjectURL(file);prev.classList.remove('hidden');
-    st.textContent='Préparation de la photo…';
-    const canvas=await prepImage(file);
     st.textContent='Chargement de la lecture de texte…';
-    progCb=m=>{if(m.status==='recognizing text')st.textContent=`Lecture du texte… ${Math.round(m.progress*100)} %`;else if(/load/.test(m.status))st.textContent='Chargement de la lecture de texte… (première fois seulement)'};
+    const passes=[800,1600],pages=[];
+    progCb=m=>{if(/load/.test(m.status))st.textContent='Chargement de la lecture de texte… (première fois seulement)'};
     const w=await getWorker();
-    const {data}=await w.recognize(canvas);
+    for(let i=0;i<passes.length;i++){
+      const canvas=await prepImage(file,passes[i]);
+      progCb=m=>{if(m.status==='recognizing text')st.textContent=`Lecture du texte… ${Math.round((i+m.progress)/passes.length*100)} %`};
+      const {data}=await w.recognize(canvas);pages.push({data,H:canvas.height});
+    }
     progCb=null;
-    const nums=findNumbers(data).slice(0,6);
+    const nums=findNumbers(pages).slice(0,6);
     if(!nums.length){st.className='status err';st.textContent="Aucun numéro trouvé. Rapproche-toi du numéro du set, bien à plat et éclairé, ou tape-le ci-dessous.";return}
     st.textContent=`Vérification de ${nums.length} numéro${nums.length>1?'s':''}…`;
     const found=[];

@@ -143,13 +143,17 @@ a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
 .zcast i:first-child{margin-left:0}
 .zcast b{display:grid;place-items:center;font:800 14px var(--round);color:hsl(var(--h) 70% 30%)}
 .zcast i:nth-child(odd){transform:translateY(-3px) rotate(-4deg)}.zcast i:nth-child(even){transform:translateY(2px) rotate(5deg)}
+.viewer #shareBtn,.viewer #burstBtn,.viewer #addBtn,.viewer #cloudBanner,.viewer #heroCta,.viewer .tabs button[data-v=parts],.viewer .tabs button[data-v=settings],.viewer .vhide{display:none!important}
+.vbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:#ffd500;color:#1b1400;font:700 14px/1.25 var(--round)}
+.vbar span{flex:1}.vbar a{flex:none;background:#1b1400;color:#ffd500;text-decoration:none;padding:8px 12px;border-radius:14px;font-size:13px}
+.vnote{background:var(--card);border-radius:16px;padding:14px 16px;font-size:16px;line-height:1.4;white-space:pre-wrap}
 .headrow{display:flex;align-items:baseline;justify-content:space-between;margin:4px 2px 10px}
 .headrow h3{font:600 22px var(--round);margin:0}
 .headrow span{color:var(--ink2);font-size:15px}
 </style>
 <main id="v-sets" class="view" style="padding-top:0">
   <header class="hero">
-    <div class="top"><button class="iconbtn" id="burstBtn" aria-label="Scan en continu" style="background:rgba(255,255,255,.55)"><svg viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 012-2h3M16 3h3a2 2 0 012 2v3M21 16v3a2 2 0 01-2 2h-3M8 21H5a2 2 0 01-2-2v-3M7 12h10"/></svg></button><button class="iconbtn" id="addBtn" aria-label="Ajouter un set" style="background:rgba(255,255,255,.55)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="top"><button class="iconbtn" id="shareBtn" aria-label="Partager la collection" style="background:rgba(255,255,255,.55)"><svg viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="iconbtn" id="burstBtn" aria-label="Scan en continu" style="background:rgba(255,255,255,.55)"><svg viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 012-2h3M16 3h3a2 2 0 012 2v3M21 16v3a2 2 0 01-2 2h-3M8 21H5a2 2 0 01-2-2v-3M7 12h10"/></svg></button><button class="iconbtn" id="addBtn" aria-label="Ajouter un set" style="background:rgba(255,255,255,.55)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
     <h1 id="appTitle">Mes Légo</h1>
     <p id="heroLine">Toutes ses boîtes, toutes ses pièces.</p>
     <div id="cloudBanner"></div>
@@ -385,8 +389,10 @@ const pl=(n,w)=>fmt(n)+' '+w+(n>1?'s':'');
 
 let S={key:'',sets:[]};
 try{const raw=localStorage.getItem(STORE);if(raw)S={...S,...JSON.parse(raw)}}catch(e){}
+const VIEW=new URLSearchParams(location.search).get('voir');
+const invCount=inv=>(inv||[]).filter(p=>!p[5]).reduce((a,p)=>a+p[4],0);
 const cnt=s=>Math.max(1,s.qty||1),nBoxes=()=>S.sets.reduce((a,s)=>a+cnt(s),0);
-const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){$('#saveNote').textContent="Impossible d'enregistrer dans ce navigateur : pense à exporter la collection."}};
+const save=()=>{if(VIEW)return;try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){$('#saveNote').textContent="Impossible d'enregistrer dans ce navigateur : pense à exporter la collection."}};
 
 const PALETTE=[0,212,140,24,268,190,330,96,228];
 const hue=t=>{let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))>>>0;return PALETTE[h%PALETTE.length]};
@@ -438,6 +444,7 @@ let migrating=false;
 async function migrate(){
   if(migrating||!S.key)return;migrating=true;
   for(const s of S.sets){
+    if(!s.numParts&&invCount(s.inv)){s.numParts=invCount(s.inv);save();cloudPut(s);renderSets()}
     if(s.universe&&s.figs)continue;
     try{
       if(!s.universe){
@@ -543,12 +550,12 @@ function openPart(e){
 }
 function totals(){
   const m=new Map();let pieces=0;
-  for(const s of S.sets)for(const p of s.inv||[]){
+  for(const s of S.sets){if(!(s.inv||[]).length)pieces+=(s.numParts||0)*cnt(s);for(const p of s.inv||[]){
     const [pn,name,cname,rgb,qty,spare,img]=p;
     if(spare&&!spares)continue;
     const k=pn+'|'+cname;const e=m.get(k)||{pn,name,cname,rgb,img,qty:0,sets:new Set()};
     const q=qty*cnt(s);e.qty+=q;e.sets.add(shortNum(s.num)+(cnt(s)>1?' ×'+cnt(s):''));m.set(k,e);pieces+=q;
-  }
+  }}
   return {map:m,pieces,unique:m.size};
 }
 const brickSvg='<svg viewBox="0 0 54 44"><rect x="2" y="14" width="50" height="28" rx="4" fill="#e3000b"/><rect x="8" y="5" width="12" height="11" rx="3" fill="#e3000b"/><rect x="34" y="5" width="12" height="11" rx="3" fill="#e3000b"/><rect x="2" y="14" width="50" height="6" rx="3" fill="#fff" opacity=".22"/></svg>';
@@ -610,7 +617,7 @@ async function buildSet(num,say,pre){
   const parts=await rbAll(`/sets/${encodeURIComponent(num)}/parts/?page_size=1000&inc_minifig_parts=1`,(n,c)=>say(`${s.name} : ${fmt(n)} / ${fmt(c)} sortes de pièces…`));
   const inv=parts.map(p=>[p.part.part_num,p.part.name,p.color.name,p.color.rgb,p.quantity,p.is_spare?1:0,p.part.part_img_url||'']);
   let figs=[];try{say(`${s.name} : on cherche les figurines…`);figs=await fetchFigs(num)}catch(_){figs=null}
-  return {num:s.set_num,name:s.name,year:s.year,theme:tu.theme,themeId:s.theme_id,universe:tu.universe,numParts:s.num_parts,img:s.set_img_url||'',url:s.set_url||'',inv,figs,added:Date.now()};
+  return {num:s.set_num,name:s.name,year:s.year,theme:tu.theme,themeId:s.theme_id,universe:tu.universe,numParts:s.num_parts||invCount(inv),img:s.set_img_url||'',url:s.set_url||'',inv,figs,added:Date.now()};
 }
 function bumpSet(num,d){
   const s=S.sets.find(x=>x.num===num);if(!s)return 0;
@@ -780,30 +787,31 @@ function openSet(num){
   const real=(s.inv||[]).filter(p=>!p[5]).reduce((a,p)=>a+p[4],0);
   openSheet(s.name,`${boxHTML(s,true)}
     <div class="group">
-      <div class="row"><span class="grow">Exemplaires</span><span class="stepper"><button id="qm" aria-label="Un de moins" ${cnt(s)<2?'disabled':''}>−</button><b id="qv">${cnt(s)}</b><button id="qp" aria-label="Un de plus">+</button></span></div>
+      ${VIEW?(cnt(s)>1?`<div class="row"><span class="grow">Exemplaires</span><span>${cnt(s)}</span></div>`:''):`<div class="row"><span class="grow">Exemplaires</span><span class="stepper"><button id="qm" aria-label="Un de moins" ${cnt(s)<2?'disabled':''}>−</button><b id="qv">${cnt(s)}</b><button id="qp" aria-label="Un de plus">+</button></span></div>`}
       <div class="row"><span class="grow">Numéro</span><span>${esc(shortNum(s.num))}</span></div>
       <div class="row"><span class="grow">Thème</span><span>${esc(s.theme)}</span></div>
       <div class="row"><span class="grow">Année</span><span>${esc(s.year)}</span></div>
-      <div class="row"><span class="grow">Pièces à compter</span><span class="qty">${fmt(real)}</span></div>
+      <div class="row"><span class="grow">Pièces</span><span class="qty">${fmt(real||s.numParts||0)}</span></div>
     </div>
     ${(s.figs||[]).length?`<h2>Figurines</h2><div class="album" style="margin-bottom:6px">${s.figs.map(f=>`<button class="sticker" data-id="${esc(f[0])}" style="--h:${hue(s.universe||s.theme)}"><div class="ph">${f[3]?`<img src="${esc(f[3])}" alt="" loading="lazy">`:''}${f[2]>1?`<span class="q">×${f[2]}</span>`:''}</div><b>${esc(f[1])}</b></button>`).join('')}</div>`:''}
     <h2>Le savais-tu ?</h2>
-    <div class="facts" style="--h:${hue(s.universe||s.theme)}">${funFacts(s).map(([i,t])=>`<div class="fact"><i aria-hidden="true">${i}</i><p>${t}</p></div>`).join('')}</div>
+    <div class="facts" style="--h:${hue(s.universe||s.theme)}">${(VIEW?(s.facts||[]):funFacts(s)).map(([i,t])=>`<div class="fact"><i aria-hidden="true">${i}</i><p>${t}</p></div>`).join('')}</div>
     <div id="wiki"></div>
-    <h2>Notre histoire avec ce set</h2>
+    ${VIEW?(s.note?`<h2>Notre histoire avec ce set</h2><div class="vnote">${esc(s.note)}</div>`:''):`<h2>Notre histoire avec ce set</h2>
     <textarea class="snote" id="snote" placeholder="Offert par mamie pour ses 7 ans, construit en un après-midi avec papa…">${esc(s.note||'')}</textarea>
-    <p class="snoteok" id="snoteok"></p>
+    <p class="snoteok" id="snoteok"></p>`}
     <h2>Construire</h2>
     <div class="group">
       <a class="row" href="${legoUrl(s.num)}" target="_blank" rel="noopener"><span class="grow">Notice officielle<small>lego.com, PDF et appli Builder</small></span></a>
-      ${s.url?`<a class="row" href="${esc(s.url)}" target="_blank" rel="noopener"><span class="grow">Fiche Rebrickable<small>Inventaire détaillé, minifigs</small></span></a>`:''}
+      ${/^https:\/\//.test(s.url||'')?`<a class="row" href="${esc(s.url)}" target="_blank" rel="noopener"><span class="grow">Fiche Rebrickable<small>Inventaire détaillé, minifigs</small></span></a>`:''}
       <a class="row" href="https://brickset.com/sets/${encodeURIComponent(s.num)}" target="_blank" rel="noopener"><span class="grow">Fiche Brickset<small>Photos, notices, avis</small></span></a>
     </div>
-    <h2>Autres choses à construire avec ces pièces</h2>
+    ${VIEW?'':`<h2>Autres choses à construire avec ces pièces</h2>
     <div id="mocs"><p class="status">Recherche d'idées…</p></div>
-    <div style="margin-top:28px"><button class="btn danger" id="rm">Retirer de l'étagère</button></div>`);
+    <div style="margin-top:28px"><button class="btn danger" id="rm">Retirer de l'étagère</button></div>`}`);
   $('#sheetBody').querySelectorAll('.sticker').forEach(x=>x.onclick=()=>openFig(x.dataset.id));
   loadWiki(s);
+  if(VIEW)return;
   let nt;$('#snote').oninput=e=>{clearTimeout(nt);$('#snoteok').textContent='';nt=setTimeout(()=>{s.note=e.target.value.trim();save();cloudPut(s);$('#snoteok').textContent='Enregistré ✓'},700)};
   const qset=d=>{const n=bumpSet(num,d);$('#qv').textContent=n;$('#qm').disabled=n<2};
   $('#qp').onclick=()=>qset(1);$('#qm').onclick=()=>qset(-1);
@@ -1049,6 +1057,7 @@ function toast(msg){
   requestAnimationFrame(()=>t.classList.add('on'));clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),3000);
 }
 function checkBadges(){
+  if(VIEW)return;
   let seen;try{seen=JSON.parse(localStorage.getItem('legos-badges')||'null')}catch(_){seen=null}
   const got=badgeList().filter(b=>b.got);
   const ids=got.map(b=>b.id);
@@ -1169,7 +1178,7 @@ async function cloudStart(){
 async function openCollection(cid,merge){
   const F=fb.F;cloud.cid=cid;
   const snap=await F.getDoc(famRef());const d=snap.exists()?snap.data():{};
-  cloud.code=d.code||null;
+  cloud.code=d.code||null;cloud.shareId=d.shareId||null;
   if(typeof d.kid==='string'&&(d.kid||!merge))S.kid=d.kid;else if(S.kid)F.setDoc(famRef(),{kid:S.kid},{merge:true}).catch(()=>{});
   applyName();
   if(d.key&&d.key!==S.key){S.key=d.key;keyIn.value=S.key}
@@ -1184,7 +1193,7 @@ async function openCollection(cid,merge){
         for(const x of S.sets)if(!have.has(x.num)){cloudPut(x);remote.push(x)}}
       S.cloudSynced=true;save();}
     S.sets=remote;save();renderSets();renderParts();renderFigs();
-    cloud.state='on';renderCloud();migrate();
+    cloud.state='on';renderCloud();migrate();shareSoon();
   },cloudErr);
 }
 async function createCollection(){
@@ -1223,6 +1232,60 @@ async function leaveCollection(){
   cloud.cid=null;cloud.code=null;S.cid=null;S.sets=[];S.kid='';save();applyName();renderSets();renderParts();renderFigs();
   cloud.state='choose';renderCloud();
 }
+/* ---------- Partage de la fiche ---------- */
+const plain=h=>String(h).replace(/<(?!\/?(b|sup)>)[^>]*>/g,'');
+function shareSnapshot(){
+  return {v:1,kid:kidName(),at:Date.now(),detective:S.detective||0,sets:S.sets.map(s=>({num:s.num,name:s.name,year:s.year,theme:s.theme,universe:s.universe,numParts:s.numParts||invCount(s.inv),img:s.img,url:s.url,qty:s.qty,added:s.added,note:s.note||'',figs:s.figs||[],facts:funFacts(s)}))};
+}
+let shareT=null;
+async function writeShare(){
+  if(!cloudOn()||!cloud.shareId)return;
+  const data=JSON.stringify(shareSnapshot());
+  await fb.F.setDoc(fb.F.doc(fb.db,'shares',cloud.shareId),{cid:cloud.cid,by:cloud.user.uid,at:Date.now(),json:data});
+}
+function shareSoon(){if(cloud.shareId){clearTimeout(shareT);shareT=setTimeout(()=>writeShare().catch(()=>{}),4000)}}
+const shareUrl=()=>location.origin+location.pathname+'?voir='+cloud.shareId;
+async function shareCollection(){
+  if(!fb||!cloud.user||!cloud.cid){show('settings');const st=$('#cloudSt');if(st){st.className='status';st.textContent='Connecte-toi et crée ta collection en ligne pour pouvoir la partager.'}return}
+  if(!cloud.shareId){
+    const A='abcdefghijkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(12));
+    cloud.shareId=[...r].map(x=>A[x%A.length]).join('');
+    await fb.F.setDoc(famRef(),{shareId:cloud.shareId},{merge:true});
+  }
+  await writeShare();renderCloud();
+  const t=totals(),figs=allFigs().reduce((a,f)=>a+f.qty,0),n=kidName();
+  const text=`${n?'Les Légo '+deName(n):'Ma collection Légo'} : ${pl(nBoxes(),'boîte')}, ${pl(t.pieces,'pièce')}${figs?', '+pl(figs,'figurine'):''} !`;
+  const data={title:document.title,text,url:shareUrl()};
+  try{if(!navigator.share)throw {name:'NotAllowedError'};await navigator.share(data)}
+  catch(e){if(e&&e.name==='AbortError')return;
+    /* iOS refuse parfois le partage après une attente réseau : on propose un second appui */
+    openSheet('Partager la collection',`<p class="note" style="margin:0 4px 12px">${esc(text)}</p><div class="group"><div class="row"><span class="grow" style="word-break:break-all;font-size:15px">${esc(shareUrl())}</span></div></div>
+      <div style="display:grid;gap:10px;margin-top:16px">${navigator.share?'<button class="btn" id="shGo">Envoyer le lien</button>':''}<button class="btn" id="shCopy" style="background:var(--card);color:var(--tint)">Copier le lien</button></div>
+      <p class="note" style="margin:12px 4px 0">La fiche se met à jour toute seule quand vous ajoutez des boîtes. Le lien se désactive dans Réglages.</p>`);
+    const g=$('#shGo');if(g)g.onclick=()=>navigator.share(data).catch(()=>{});
+    $('#shCopy').onclick=()=>navigator.clipboard.writeText(text+' '+shareUrl()).then(()=>{$('#shCopy').textContent='Lien copié ✓'}).catch(()=>{});
+  }
+}
+async function stopShare(){
+  const id=cloud.shareId;cloud.shareId=null;
+  await fb.F.setDoc(famRef(),{shareId:null},{merge:true});
+  await fb.F.deleteDoc(fb.F.doc(fb.db,'shares',id)).catch(()=>{});
+  renderCloud();toast('Le lien ne fonctionne plus');
+}
+$('#shareBtn').onclick=()=>shareCollection().catch(e=>toast('Partage impossible : '+(e.code||e.message)));
+async function loadView(){
+  document.documentElement.classList.add('viewer');
+  const bar=document.createElement('div');bar.className='vbar';bar.innerHTML='<span>Collection partagée</span><a href="'+location.pathname+'">Créer la mienne</a>';document.body.prepend(bar);
+  $('#setsBody').innerHTML='<p class="status" style="text-align:center">Chargement de la collection…</p>';
+  try{
+    const r=await fetch(`https://firestore.googleapis.com/v1/projects/${FB_CFG.projectId}/databases/(default)/documents/shares/${encodeURIComponent(VIEW)}?key=${FB_CFG.apiKey}`);
+    if(!r.ok)throw new Error(r.status===404||r.status===403?'Ce lien ne fonctionne plus.':'Erreur '+r.status);
+    const d=JSON.parse((await r.json()).fields.json.stringValue);
+    S={key:'',sets:(d.sets||[]).map(x=>({...x,inv:[],facts:(x.facts||[]).map(([i,t])=>[esc(i),plain(t)])})),kid:d.kid||'',detective:d.detective||0};
+    bar.querySelector('span').textContent='Collection partagée · mise à jour le '+new Date(d.at).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+    applyName();renderSets();renderFigs();
+  }catch(e){$('#setsBody').innerHTML=`<p class="status err" style="text-align:center">${esc(e.message)}</p>`}
+}
 async function signIn(){
   if(!fb)return;
   const p=new fb.Au.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
@@ -1254,6 +1317,7 @@ function renderCloud(){
     if(cloud.state==='choose')html+=btn('createBtn',S.sets.length&&!S.cid?`Créer ma collection en ligne<small>Avec les ${pl(S.sets.length,'boîte')} de cet appareil</small>`:'Créer ma collection',"color:var(--tint)")
       +`<form class="row" id="joinForm" style="gap:8px"><input id="joinIn" class="grow" style="border:0;background:none;font:600 17px var(--round);letter-spacing:.12em;text-transform:uppercase;outline:none;min-width:0" placeholder="Code d'invitation" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8"><button class="btn" style="width:auto;padding:0 16px;height:36px;font-size:15px">Rejoindre</button></form>`;
     if(cloud.state==='on')html+=btn('inviteBtn',cloud.code?`Code d'invitation : <b style="letter-spacing:.12em">${esc(cloud.code)}</b><small>Touche pour le partager</small>`:'Inviter un proche<small>Partage la collection avec un autre compte</small>',"color:var(--tint)");
+    if(cloud.state==='on')html+=btn('shareBtn2',cloud.shareId?'Partager la fiche de la collection<small>Lien actif, mis à jour automatiquement</small>':'Partager la fiche de la collection<small>Un lien à envoyer, visible sans compte</small>',"color:var(--tint)")+(cloud.shareId?btn('stopShareBtn','Désactiver le lien de partage',"color:var(--ink2)"):'');
     if(cloud.state==='on'||cloud.state==='err')html+=btn('leaveBtn','Quitter cette collection',"color:var(--ink2)");
     html+=btn('signOutBtn','Se déconnecter',"color:var(--danger)");
   }
@@ -1272,6 +1336,8 @@ function renderCloud(){
     const txt=`Rejoins la collection Légo ${kidName()?deName():''} : ouvre ${location.origin+location.pathname}, connecte-toi dans Réglages et tape le code ${c}`.replace('  ',' ');
     if(navigator.share)navigator.share({text:txt}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>{$('#cloudSt').textContent='Message copié, colle-le dans un SMS.'}).catch(()=>{});
   },out);
+  const sb=$('#shareBtn2');if(sb)sb.onclick=()=>cloudAct(sb,shareCollection,out);
+  const ssb=$('#stopShareBtn');if(ssb)ssb.onclick=()=>cloudAct(ssb,stopShare,out);
   const lb=$('#leaveBtn');if(lb){let armed=false;lb.onclick=()=>{if(!armed){armed=true;lb.querySelector('.grow').textContent='Confirmer : quitter la collection';lb.style.color='var(--danger)';return}cloudAct(lb,leaveCollection,out)}}
 }
 
@@ -1299,7 +1365,7 @@ function applyName(){
   k&&(k.placeholder=(cloud&&cloud.user&&(cloud.user.displayName||'').split(' ')[0])||'Prénom');
 }
 $('#kidIn').oninput=()=>{S.kid=$('#kidIn').value.trim();save();applyName()};
-$('#kidIn').onchange=()=>{if(cloudOn())fb.F.setDoc(famRef(),{kid:S.kid||''},{merge:true}).catch(cloudErr)};
+$('#kidIn').onchange=()=>{if(cloudOn())fb.F.setDoc(famRef(),{kid:S.kid||''},{merge:true}).catch(cloudErr);shareSoon()};
 const keyIn=$('#key');keyIn.value=S.key;
 keyIn.onchange=()=>{S.key=keyIn.value.trim();save();cloudKey();renderSets();migrate()};
 $('#exportBtn').onclick=()=>{
@@ -1320,7 +1386,7 @@ $('#importIn').onchange=async e=>{
   e.target.value='';
 };
 
-applyName();renderSets();renderParts();renderFigs();renderCloud();migrate();fbInit();
+if(VIEW){renderCloud=()=>{};loadView()}else{applyName();renderSets();renderParts();renderFigs();renderCloud();migrate();fbInit();}
 }
 </script>
 </body>

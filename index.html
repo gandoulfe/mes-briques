@@ -6,26 +6,33 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Mes briques">
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<title>Mes briques</title>
+<meta name="apple-mobile-web-app-title" content="Légos de Léon">
+<meta name="theme-color" content="#ffd500" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14110a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='22' width='56' height='36' rx='6' fill='%23e3000b'/%3E%3Crect x='12' y='10' width='14' height='14' rx='4' fill='%23e3000b'/%3E%3Crect x='38' y='10' width='14' height='14' rx='4' fill='%23e3000b'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23ffd500'/%3E%3Crect x='30' y='78' width='120' height='70' rx='12' fill='%23e3000b'/%3E%3Crect x='46' y='52' width='30' height='30' rx='9' fill='%23e3000b'/%3E%3Crect x='104' y='52' width='30' height='30' rx='9' fill='%23e3000b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<title>Les Légos de Léon</title>
 <style>
-/* VOICE  : outil familial, calme, iOS natif ; la boîte est le seul moment expressif.
-   IDEA   : une étagère de boîtes. Chaque set devient sa boîte, couleur dérivée du thème.
-   COLOUR : couleurs système iOS (groupées), accent rouge brique pour les actions.
-   TYPE   : police système (SF), échelle iOS : 34 / 22 / 17 / 13.
-   LAYOUT : grands titres, listes groupées, feuilles modales, barre d'onglets flottante. */
+/* VOICE  : la chambre de Léon. Joyeux, coloré, mais les commandes restent celles d'iOS.
+   IDEA   : une pile de boîtes de jeu ; chaque set devient sa boîte en 3D.
+   PICTURE: la pile des boîtes de Léon en haut de l'écran, qui grandit à chaque set.
+   COLOUR : jaune brique en fond de bandeau, rouge pour les actions, couleurs système ailleurs.
+   TYPE   : Fredoka pour le titre, les nombres et les boîtes ; police système pour le reste. */
 :root{
-  --bg:#f2f2f7;--card:#fff;--fill:rgba(118,118,128,.12);--ink:#000;--ink2:rgba(60,60,67,.64);
-  --sep:rgba(60,60,67,.18);--tint:#c8102e;--tint-ink:#fff;--bar:rgba(249,249,249,.78);
-  --ok:#248a3d;--danger:#d70015;
+  --bg:#f6f4ef;--card:#fff;--fill:rgba(118,118,128,.12);--ink:#1b1b1f;--ink2:rgba(60,60,67,.66);
+  --sep:rgba(60,60,67,.16);--tint:#d0000a;--tint-ink:#fff;--bar:rgba(255,255,255,.8);
+  --sun:#ffd500;--sun-ink:#1b1400;--ok:#248a3d;--danger:#d70015;
+  --red:#e3000b;--blue:#0069b4;--green:#00a650;--orange:#ff8a00;
   --sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);
+  --round:"Fredoka",ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#000;--card:#1c1c1e;--fill:rgba(118,118,128,.24);--ink:#fff;--ink2:rgba(235,235,245,.64);
-  --sep:rgba(84,84,88,.6);--tint:#ff5a52;--tint-ink:#000;--bar:rgba(30,30,30,.78);--ok:#30d158;--danger:#ff6961}}
-@media (prefers-contrast:more){:root{--ink2:rgba(60,60,67,.85);--sep:rgba(60,60,67,.4)}}
+  --bg:#0d0c0a;--card:#1d1c1a;--fill:rgba(118,118,128,.26);--ink:#f5f3ee;--ink2:rgba(235,235,245,.64);
+  --sep:rgba(84,84,88,.6);--tint:#ff5148;--tint-ink:#1a0000;--bar:rgba(34,32,28,.8);
+  --sun:#3a3000;--sun-ink:#ffe45c;--ok:#30d158;--danger:#ff6961}}
+@media (prefers-contrast:more){:root{--ink2:rgba(60,60,67,.88);--sep:rgba(60,60,67,.45)}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow-x:clip}
@@ -33,28 +40,29 @@ button,input,select{font:inherit;color:inherit}
 a{color:var(--tint)}
 :focus-visible{outline:3px solid var(--tint);outline-offset:2px;border-radius:8px}
 .hidden{display:none!important}
-.view{padding:calc(var(--sat) + 8px) max(16px,env(safe-area-inset-left)) calc(110px + var(--sab));max-width:1100px;margin:0 auto}
+.view{padding:calc(var(--sat) + 8px) max(16px,env(safe-area-inset-left)) calc(112px + var(--sab));max-width:1100px;margin:0 auto}
 .top{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:44px}
-h1{font-size:34px;line-height:41px;font-weight:700;margin:0 0 10px;letter-spacing:.01em}
-h2{font-size:13px;font-weight:400;color:var(--ink2);text-transform:none;margin:26px 16px 7px}
+h1{font:700 34px/1.1 var(--round);margin:0 0 12px;letter-spacing:.005em}
+h2{font-size:13px;font-weight:500;color:var(--ink2);margin:26px 16px 7px}
 .sub{color:var(--ink2);font-size:15px;margin:-6px 0 14px}
 .iconbtn{width:44px;height:44px;border:0;border-radius:22px;background:var(--fill);display:grid;place-items:center;cursor:pointer}
-.iconbtn svg{width:22px;height:22px;stroke:var(--tint);fill:none;stroke-width:2.4;stroke-linecap:round}
-.search{display:flex;align-items:center;gap:6px;background:var(--fill);border-radius:10px;padding:0 10px;height:38px;margin-bottom:14px}
+.iconbtn svg{width:22px;height:22px;stroke:var(--tint);fill:none;stroke-width:2.6;stroke-linecap:round}
+.search{display:flex;align-items:center;gap:6px;background:var(--fill);border-radius:10px;padding:0 10px;height:40px;margin-bottom:16px}
 .search svg{width:17px;height:17px;stroke:var(--ink2);fill:none;stroke-width:2.2;flex:none}
 .search input{border:0;background:none;outline:none;flex:1;height:100%;font-size:17px}
-.group{background:var(--card);border-radius:12px;overflow:hidden}
-.row{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 16px;position:relative}
+.group{background:var(--card);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:44px;padding:9px 16px;position:relative}
 .row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
 .row .grow{flex:1}
 .row small{display:block;color:var(--ink2);font-size:13px;margin-top:2px}
 a.row{text-decoration:none;color:var(--ink)}
 a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
-.row input[type=text],.row input[type=password]{border:0;background:none;outline:none;flex:1;text-align:right;font-size:17px}
-.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border:0;border-radius:12px;background:var(--tint);color:var(--tint-ink);font-weight:600;cursor:pointer}
-.btn.plain{background:var(--card);color:var(--tint)}
-.btn.danger{background:var(--card);color:var(--danger)}
-.btn:disabled{opacity:.45}
+.row input[type=password]{border:0;background:none;outline:none;flex:1;text-align:right;font-size:17px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--tint);color:var(--tint-ink);font:600 18px var(--round);cursor:pointer;box-shadow:0 4px 0 color-mix(in srgb,var(--tint) 60%,#000)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--tint) 60%,#000)}
+.btn.plain{background:var(--card);color:var(--tint);box-shadow:0 0 0 .5px var(--sep)}
+.btn.danger{background:var(--card);color:var(--danger);box-shadow:0 0 0 .5px var(--sep)}
+.btn:disabled{opacity:.5}
 .note{font-size:13px;color:var(--ink2);margin:8px 16px 0;line-height:1.4}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -62,49 +70,90 @@ a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
 <body>
 
 <style>
-.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,158px),1fr));gap:22px 18px}
-.boxbtn{all:unset;cursor:pointer;display:block}
-.boxbtn:focus-visible .box{outline:3px solid var(--tint);outline-offset:3px}
-.box{--h:0;position:relative;aspect-ratio:1/1.08;border-radius:9px;color:#fff;overflow:hidden;
-  background:linear-gradient(165deg,hsl(var(--h) 68% 44%),hsl(var(--h) 72% 30%));
-  box-shadow:0 1px 0 rgba(255,255,255,.35) inset,7px 7px 0 -1px hsl(var(--h) 60% 20%),0 12px 22px -10px rgba(0,0,0,.45);
-  display:flex;flex-direction:column;padding:9px;margin-right:7px;margin-bottom:7px}
-.box .studs{height:12px;margin:-2px -2px 6px;background:radial-gradient(circle,rgba(255,255,255,.28) 3px,transparent 3.6px) 0 0/14px 12px}
-.box .meta{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;font-weight:600;letter-spacing:.02em;text-shadow:0 1px 1px rgba(0,0,0,.3)}
-.box .pic{flex:1;margin:6px 0;border-radius:6px;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.25) inset}
-.box .pic img{max-width:92%;max-height:92%;object-fit:contain}
-.box .num{font-size:24px;font-weight:800;line-height:1;letter-spacing:-.01em;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-.box .pcs{font-size:11px;font-weight:600;background:rgba(0,0,0,.28);border-radius:20px;padding:2px 7px}
-.box .foot{display:flex;justify-content:space-between;align-items:flex-end;gap:6px}
-.cap{margin:8px 2px 0;font-size:15px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.cap small{display:block;font-weight:400;color:var(--ink2);font-size:13px;margin-top:2px}
-.box.big{max-width:340px;margin:4px auto 18px;aspect-ratio:1/1.02;padding:14px}
-.box.big .meta{font-size:13px}.box.big .num{font-size:40px}.box.big .pcs{font-size:13px}
-.box.big .studs{height:16px;background-size:18px 16px}
-.empty{text-align:center;padding:48px 20px;color:var(--ink2)}
-.empty b{display:block;color:var(--ink);font-size:22px;margin-bottom:6px}
-.empty .btn{max-width:280px;margin:18px auto 0}
+/* ----- Boîte 3D ----- */
+.box{--h:0;--d:9px;position:relative;margin:var(--d) var(--d) 0 0;aspect-ratio:1/1.06;color:#fff;font-family:var(--round)}
+.box::before{content:"";position:absolute;left:0;right:0;top:calc(var(--d)*-1);height:var(--d);transform-origin:bottom;transform:skewX(-45deg);background:hsl(var(--h) 72% 62%);border-radius:3px 3px 0 0}
+.box::after{content:"";position:absolute;top:0;bottom:0;right:calc(var(--d)*-1);width:var(--d);transform-origin:left;transform:skewY(-45deg);background:hsl(var(--h) 68% 24%);border-radius:0 3px 3px 0}
+.box .face{position:absolute;inset:0;border-radius:3px;overflow:hidden;display:flex;flex-direction:column;background:hsl(var(--h) 72% 40%);box-shadow:0 14px 20px -12px rgba(0,0,0,.55)}
+.box .scene{position:relative;flex:1;background:radial-gradient(120% 90% at 50% 15%,#fff 0 40%,hsl(var(--h) 80% 90%) 100%);display:grid;place-items:center;overflow:hidden}
+.box .scene img{width:94%;height:90%;object-fit:contain;mix-blend-mode:multiply}
+.box .tag{position:absolute;left:6px;top:6px;background:hsl(var(--h) 72% 40%);color:#fff;font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.box .band{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:6px 8px 7px;background:linear-gradient(hsl(var(--h) 72% 42%),hsl(var(--h) 74% 32%))}
+.box .num{font-size:22px;font-weight:700;line-height:1;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.box .pcs{font-size:11px;font-weight:600;background:#ffd500;color:#1b1400;border-radius:6px;padding:2px 6px;white-space:nowrap}
+.box .studs{position:absolute;right:6px;top:6px;width:30px;height:14px;background:radial-gradient(circle at 50% 45%,hsl(var(--h) 75% 55%) 4px,hsl(var(--h) 70% 34%) 4.5px 5px,transparent 5.5px) 0 0/15px 14px}
+.box.big{--d:16px;max-width:300px;margin:22px auto 22px;transform:translateX(-8px)}
+.box.big .num{font-size:38px}.box.big .pcs{font-size:14px;padding:3px 9px}.box.big .tag{font-size:13px;left:10px;top:10px;padding:3px 10px}
+.box.big .band{padding:10px 14px 12px}.box.big .studs{width:46px;height:20px;right:10px;top:10px;background-size:23px 20px}
+.box.blank .scene{background:hsl(var(--h) 80% 90%)}
+.box.blank .scene b{font:700 44px var(--round);color:hsl(var(--h) 70% 45%)}
+
+/* ----- Bandeau ----- */
+.hero{position:relative;margin:0 calc(max(16px,env(safe-area-inset-left))*-1) 18px;padding:calc(var(--sat) + 14px) max(16px,env(safe-area-inset-left)) 22px;background:var(--sun);color:var(--sun-ink);overflow:hidden;border-radius:0 0 28px 28px}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.35) 5px,transparent 5.5px) 0 0/26px 26px;opacity:.7;pointer-events:none}
+@media (prefers-color-scheme:dark){.hero::before{background:radial-gradient(circle,rgba(255,213,0,.12) 5px,transparent 5.5px) 0 0/26px 26px}}
+.hero .top{position:relative}
+.hero h1{position:relative;font-size:clamp(34px,9vw,52px);line-height:1;margin:2px 0 4px;text-wrap:balance}
+.hero p{position:relative;margin:0;font:500 17px var(--round);opacity:.85}
+.pile{position:relative;height:190px;margin-top:10px;display:flex;justify-content:center;align-items:flex-end}
+.pile .box{position:absolute;width:118px;bottom:0;transition:transform .3s}
+.pile .box:nth-child(1){transform:translateX(-112px) rotate(-8deg)}
+.pile .box:nth-child(2){transform:translateX(-36px) translateY(-8px) rotate(3deg);z-index:2}
+.pile .box:nth-child(3){transform:translateX(40px) rotate(-3deg);z-index:1}
+.pile .box:nth-child(4){transform:translateX(112px) translateY(4px) rotate(7deg)}
+@media (min-width:640px){.pile{height:230px}.pile .box{width:146px}
+ .pile .box:nth-child(1){transform:translateX(-200px) rotate(-8deg)}.pile .box:nth-child(2){transform:translateX(-66px) translateY(-10px) rotate(3deg)}
+ .pile .box:nth-child(3){transform:translateX(68px) rotate(-3deg)}.pile .box:nth-child(4){transform:translateX(200px) translateY(4px) rotate(7deg)}}
+.pile .pcs{display:none}.pile .num{font-size:19px}.pile .tag{font-size:9px}
+.addbig{position:relative;max-width:320px;margin:18px auto 0}
+
+/* ----- Étagère ----- */
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
-.stat{background:var(--card);border-radius:12px;padding:12px 14px}
-.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
-.stat span{font-size:13px;color:var(--ink2)}
+.stat{position:relative;border-radius:10px;padding:14px 10px 10px;color:#fff;text-align:center;margin-top:8px}
+.stat::before{content:"";position:absolute;left:14%;right:14%;top:-7px;height:9px;background:radial-gradient(circle at 50% 100%,currentColor 0 9px,transparent 9.5px) 0 0/50% 18px repeat-x;color:inherit;opacity:1}
+.stat b{display:block;font:700 26px/1 var(--round);font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;font-weight:600;opacity:.92}
+.stat.r{background:var(--red)}.stat.r::before{color:var(--red)}
+.stat.b{background:var(--blue)}.stat.b::before{color:var(--blue)}
+.stat.g{background:var(--green)}.stat.g::before{color:var(--green)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:24px 18px}
+.boxbtn{all:unset;cursor:pointer;display:block;transition:transform .15s}
+.boxbtn:active{transform:scale(.96) rotate(-1deg)}
+.boxbtn:focus-visible .face{outline:3px solid var(--tint);outline-offset:3px}
+.boxbtn.new .box{animation:drop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes drop{from{transform:translateY(-60px) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+.cap{margin:10px 2px 0;font-size:15px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cap small{display:block;font-weight:400;color:var(--ink2);font-size:13px;margin-top:2px}
+.headrow{display:flex;align-items:baseline;justify-content:space-between;margin:4px 2px 10px}
+.headrow h3{font:600 22px var(--round);margin:0}
+.headrow span{color:var(--ink2);font-size:15px}
 </style>
-<main id="v-sets" class="view">
-  <div class="top"><button class="iconbtn" id="addBtn" aria-label="Ajouter un set"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
-  <h1>Collection</h1>
+<main id="v-sets" class="view" style="padding-top:0">
+  <header class="hero">
+    <div class="top"><button class="iconbtn" id="addBtn" aria-label="Ajouter un set" style="background:rgba(255,255,255,.55)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <h1>Les Légos de Léon</h1>
+    <p id="heroLine">Toutes ses boîtes, toutes ses pièces.</p>
+    <div class="pile" id="pile" aria-hidden="true"></div>
+    <div id="heroCta"></div>
+  </header>
   <div id="setsBody"></div>
 </main>
 
 <style>
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--fill);border-radius:9px;padding:2px;margin-bottom:12px}
-.seg button{border:0;background:none;min-height:36px;border-radius:7px;font-size:15px;font-weight:500;cursor:pointer}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--fill);border-radius:10px;padding:2px;margin-bottom:12px}
+.seg button{border:0;background:none;min-height:36px;border-radius:8px;font-size:15px;font-weight:500;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.12);font-weight:600}
-.part img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:8px;flex:none}
-.sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px;box-shadow:0 0 0 .5px rgba(0,0,0,.35)}
-.qty{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
-.toggle{appearance:none;width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.part img{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:10px;flex:none;padding:3px}
+.brick{display:inline-block;width:14px;height:9px;border-radius:2px;vertical-align:-1px;margin-right:6px;position:relative;box-shadow:0 0 0 .5px rgba(0,0,0,.35)}
+.brick::before{content:"";position:absolute;left:2px;right:2px;top:-3px;height:3px;background:radial-gradient(circle at 50% 100%,currentColor 0 2px,transparent 2.4px) 0 0/50% 6px repeat-x}
+.qty{font:600 18px var(--round);white-space:nowrap;font-variant-numeric:tabular-nums}
+.toggle{appearance:none;width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;cursor:pointer;flex:none;transition:background .2s;margin:0}
 .toggle::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
 .toggle:checked{background:var(--ok)}.toggle:checked::after{transform:translateX(20px)}
+.bigcount{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.bigcount b{font:700 34px/1 var(--round);font-variant-numeric:tabular-nums}
+.bigcount span{color:var(--ink2);font-size:15px}
+.bigcount svg{width:54px;height:44px;flex:none}
 </style>
 <main id="v-parts" class="view hidden">
   <div class="top"></div>
@@ -135,15 +184,15 @@ a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
 </main>
 
 <style>
-.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--sab));display:flex;gap:4px;padding:5px;border-radius:30px;background:var(--bar);
-  -webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:0 6px 24px rgba(0,0,0,.16),0 0 0 .5px var(--sep);z-index:5}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--sab));display:flex;gap:4px;padding:5px;border-radius:32px;background:var(--bar);
+  -webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:0 6px 24px rgba(0,0,0,.18),0 0 0 .5px var(--sep);z-index:5}
 @media (prefers-reduced-transparency:reduce){.tabs{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
-.tabs button{border:0;background:none;min-width:84px;min-height:50px;border-radius:25px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--ink2);cursor:pointer}
+.tabs button{border:0;background:none;min-width:86px;min-height:52px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--ink2);cursor:pointer}
 .tabs svg{width:24px;height:24px;fill:currentColor}
 .tabs button[aria-selected=true]{color:var(--tint);background:var(--fill)}
 </style>
 <nav class="tabs" role="tablist" aria-label="Sections">
-  <button role="tab" data-v="sets" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v9l-9 5-9-5z" opacity=".35"/><path d="M12 13l9-5v9l-9 5zM3 8l9 5v9l-9-5z"/></svg>Collection</button>
+  <button role="tab" data-v="sets" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v9l-9 5-9-5z" opacity=".35"/><path d="M12 13l9-5v9l-9 5zM3 8l9 5v9l-9-5z"/></svg>Boîtes</button>
   <button role="tab" data-v="parts" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="2" y="10" width="20" height="10" rx="2"/><rect x="5" y="6" width="5" height="5" rx="1.5"/><rect x="14" y="6" width="5" height="5" rx="1.5"/></svg>Pièces</button>
   <button role="tab" data-v="settings" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zm9 4.6v-2.2l-2.4-.6a7 7 0 00-.8-1.9l1.3-2.1-1.6-1.6-2.1 1.3a7 7 0 00-1.9-.8L13.1 3h-2.2l-.6 2.4a7 7 0 00-1.9.8L6.3 4.9 4.7 6.5 6 8.6a7 7 0 00-.8 1.9L3 10.9v2.2l2.4.6c.2.7.4 1.3.8 1.9l-1.3 2.1 1.6 1.6 2.1-1.3c.6.4 1.2.6 1.9.8l.6 2.4h2.2l.6-2.4c.7-.2 1.3-.4 1.9-.8l2.1 1.3 1.6-1.6-1.3-2.1c.4-.6.6-1.2.8-1.9z"/></svg>Réglages</button>
 </nav>
@@ -151,21 +200,25 @@ a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
 <style>
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:10;opacity:0;transition:opacity .25s}
 .scrim.on{opacity:1}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-height:calc(100% - var(--sat) - 12px);background:var(--bg);border-radius:14px 14px 0 0;z-index:11;
-  overflow:auto;overscroll-behavior:contain;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);padding:0 16px calc(24px + var(--sab));max-width:720px;margin:0 auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:calc(100% - var(--sat) - 12px);background:var(--bg);border-radius:18px 18px 0 0;z-index:11;
+  overflow:auto;overscroll-behavior:contain;transform:translateY(100%);transition:transform .34s cubic-bezier(.2,.9,.25,1.05);padding:0 16px calc(24px + var(--sab));max-width:720px;margin:0 auto}
 .sheet.on{transform:none}
 .sheet .grab{width:36px;height:5px;border-radius:3px;background:var(--sep);margin:6px auto 0}
-.sheet header{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;justify-content:space-between;min-height:52px;margin:0 -16px;padding:0 8px 0 16px;z-index:1}
-.sheet header b{font-size:17px}
-.close{border:0;background:none;color:var(--tint);font-weight:600;min-height:44px;padding:0 8px;cursor:pointer}
-.field{width:100%;height:50px;border:0;border-radius:12px;background:var(--card);padding:0 16px;font-size:17px;outline:none}
+.sheet header{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;margin:0 -16px;padding:0 8px 0 16px;z-index:3}
+.sheet header b{font:600 18px var(--round);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.close{border:0;background:none;color:var(--tint);font-weight:600;min-height:44px;padding:0 8px;cursor:pointer;flex:none}
+.field{width:100%;height:56px;border:0;border-radius:14px;background:var(--card);padding:0 16px;font:600 22px var(--round);outline:none;letter-spacing:.04em}
+.field::placeholder{font-weight:500;letter-spacing:0;font-size:18px}
 .status{min-height:22px;margin:12px 4px;font-size:15px;color:var(--ink2)}
 .status.err{color:var(--danger)}
 .mocs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
-.moc{background:var(--card);border-radius:12px;overflow:hidden;text-decoration:none;color:var(--ink);font-size:13px}
+.moc{background:var(--card);border-radius:14px;overflow:hidden;text-decoration:none;color:var(--ink);font-size:13px}
 .moc img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#fff;display:block}
 .moc div{padding:8px 10px}
 .moc span{color:var(--ink2)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:14px;height:9px;border-radius:2px;animation:fall 1.6s cubic-bezier(.3,.6,.5,1) forwards}
+@keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
 </style>
 <div class="scrim hidden" id="scrim"></div>
 <section class="sheet hidden" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -187,7 +240,8 @@ let S={key:'',sets:[]};
 try{const raw=localStorage.getItem(STORE);if(raw)S={...S,...JSON.parse(raw)}}catch(e){}
 const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){$('#saveNote').textContent="Impossible d'enregistrer dans ce navigateur : pense à exporter la collection."}};
 
-const hue=t=>{let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))%360;return h};
+const PALETTE=[0,212,140,24,268,190,330,96,228];
+const hue=t=>{let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))>>>0;return PALETTE[h%PALETTE.length]};
 const normNum=v=>{v=v.trim().replace(/\s+/g,'');return /-\d+$/.test(v)?v:v+'-1'};
 const shortNum=n=>n.replace(/-1$/,'');
 const legoUrl=n=>'https://www.lego.com/fr-fr/service/building-instructions/'+encodeURIComponent(n.split('-')[0]);
@@ -209,35 +263,45 @@ async function rbAll(path,onPage){
   return out;
 }
 
-/* ---------- Boîte générée ---------- */
+/* ---------- Boîte 3D ---------- */
 function boxHTML(s,big){
-  return `<div class="box${big?' big':''}" style="--h:${hue(s.theme)}">
-    <div class="studs"></div>
-    <div class="meta"><span>${esc(s.theme)}</span><span>${esc(s.year)}</span></div>
-    <div class="pic">${s.img?`<img src="${esc(s.img)}" alt="" loading="lazy">`:''}</div>
-    <div class="foot"><span class="num">${esc(shortNum(s.num))}</span><span class="pcs">${fmt(s.numParts)} pcs</span></div>
-  </div>`;
+  return `<div class="box${big?' big':''}" style="--h:${hue(s.theme)}"><div class="face">
+    <div class="scene"><span class="tag">${esc(s.theme)}</span><span class="studs"></span>${s.img?`<img src="${esc(s.img)}" alt="" loading="lazy">`:''}</div>
+    <div class="band"><span class="num">${esc(shortNum(s.num))}</span><span class="pcs">${fmt(s.numParts)} pcs</span></div>
+  </div></div>`;
 }
+const blankBox=(h,ch)=>`<div class="box blank" style="--h:${h}"><div class="face"><div class="scene"><span class="studs"></span><b>${ch}</b></div><div class="band"><span class="num">?????</span><span class="pcs">? pcs</span></div></div></div>`;
 
-/* ---------- Collection ---------- */
-let q='';
+/* ---------- Boîtes ---------- */
+let q='',justAdded=null;
+function renderHero(){
+  const recent=[...S.sets].sort((a,b)=>b.added-a.added).slice(0,4);
+  const fill=[[0,'?'],[212,'?'],[24,'?'],[140,'?']];
+  const boxes=recent.map(s=>boxHTML(s));
+  while(boxes.length<4)boxes.push(blankBox(...fill[boxes.length]));
+  // le plus récent au centre
+  const order=[boxes[2],boxes[0],boxes[1],boxes[3]];
+  $('#pile').innerHTML=order.join('');
+  const n=S.sets.length,t=totals().pieces;
+  $('#heroLine').textContent=n?`${pl(n,'boîte')} et ${pl(t,'pièce')} à construire.`:'Toutes ses boîtes, toutes ses pièces.';
+  $('#heroCta').innerHTML=n?'':`<button class="btn addbig" id="emptyAdd">${S.key?'Ajouter la première boîte':'Configurer la clé API'}</button>`;
+  const ea=$('#emptyAdd');if(ea)ea.onclick=()=>S.key?openAdd():(show('settings'),$('#key').focus());
+}
 function renderSets(){
+  renderHero();
   const b=$('#setsBody');
-  if(!S.sets.length){
-    b.innerHTML=`<div class="empty"><b>Aucun set pour l'instant</b>Ajoute le premier avec le numéro imprimé sur la boîte ou la notice.
-      <button class="btn" id="emptyAdd">${S.key?'Ajouter un set':'Configurer la clé API'}</button></div>`;
-    $('#emptyAdd').onclick=()=>S.key?openAdd():show('settings');
-    return;
-  }
+  if(!S.sets.length){b.innerHTML='<p class="note" style="text-align:center;margin:8px 16px">Le numéro du set est imprimé sur la boîte et sur la couverture de la notice.</p>';return}
   const tot=totals();
   const list=S.sets.filter(s=>!q||(s.name+' '+s.num+' '+s.theme).toLowerCase().includes(q)).sort((a,b)=>b.added-a.added);
   b.innerHTML=`<div class="stats">
-      <div class="stat"><b>${fmt(S.sets.length)}</b><span>sets</span></div>
-      <div class="stat"><b>${fmt(tot.pieces)}</b><span>pièces</span></div>
-      <div class="stat"><b>${fmt(tot.unique)}</b><span>références</span></div></div>
-    <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="qSets" type="search" placeholder="Rechercher" value="${esc(q)}" aria-label="Rechercher un set"></div>
-    <div class="shelf">${list.map(s=>`<button class="boxbtn" data-num="${esc(s.num)}" aria-label="${esc(s.name)}">${boxHTML(s)}<p class="cap">${esc(s.name)}<small>${esc(s.theme)}</small></p></button>`).join('')||'<p class="sub">Aucun résultat.</p>'}</div>`;
-  const qi=$('#qSets');qi.oninput=()=>{q=qi.value.toLowerCase();renderSets();const n=$('#qSets');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
+      <div class="stat r"><b>${fmt(S.sets.length)}</b><span>boîte${S.sets.length>1?'s':''}</span></div>
+      <div class="stat b"><b>${fmt(tot.pieces)}</b><span>pièces</span></div>
+      <div class="stat g"><b>${fmt(new Set(S.sets.map(s=>s.theme)).size)}</b><span>thème${new Set(S.sets.map(s=>s.theme)).size>1?'s':''}</span></div></div>
+    ${S.sets.length>5?`<div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="qSets" type="search" placeholder="Chercher une boîte" value="${esc(q)}" aria-label="Chercher une boîte"></div>`:''}
+    <div class="headrow"><h3>L'étagère</h3><span>${list.length} sur ${S.sets.length}</span></div>
+    <div class="shelf">${list.map(s=>`<button class="boxbtn${s.num===justAdded?' new':''}" data-num="${esc(s.num)}" aria-label="${esc(s.name)}">${boxHTML(s)}<p class="cap">${esc(s.name)}<small>${esc(s.year)}</small></p></button>`).join('')||'<p class="sub">Aucune boîte ne correspond.</p>'}</div>`;
+  justAdded=null;
+  const qi=$('#qSets');if(qi)qi.oninput=()=>{q=qi.value.toLowerCase();renderSets();const n=$('#qSets');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
   b.querySelectorAll('.boxbtn').forEach(x=>x.onclick=()=>openSet(x.dataset.num));
 }
 
@@ -253,24 +317,25 @@ function totals(){
   }
   return {map:m,pieces,unique:m.size};
 }
+const brickSvg='<svg viewBox="0 0 54 44"><rect x="2" y="14" width="50" height="28" rx="4" fill="#e3000b"/><rect x="8" y="5" width="12" height="11" rx="3" fill="#e3000b"/><rect x="34" y="5" width="12" height="11" rx="3" fill="#e3000b"/><rect x="2" y="14" width="50" height="6" rx="3" fill="#fff" opacity=".22"/></svg>';
 function renderParts(){
   const b=$('#partsBody');
-  if(!S.sets.length){b.innerHTML='<div class="empty"><b>Pas encore de pièces</b>Ajoute un set dans Collection : ses pièces apparaîtront ici.</div>';return}
+  if(!S.sets.length){b.innerHTML='<div class="bigcount">'+brickSvg+'<div><b>0</b><br><span>Ajoute une boîte : ses pièces arriveront ici.</span></div></div>';return}
   const t=totals();
   let arr=[...t.map.values()].filter(e=>!pq||(e.name+' '+e.cname+' '+e.pn).toLowerCase().includes(pq));
   arr.sort(pSort==='qty'?(a,b)=>b.qty-a.qty:(a,b)=>a.cname.localeCompare(b.cname,'fr')||b.qty-a.qty);
   const shown=arr.slice(0,pLimit);
-  b.innerHTML=`<p class="sub">${pl(t.pieces,'pièce')}, ${pl(t.unique,'référence')} différente${t.unique>1?'s':''}</p>
+  b.innerHTML=`<div class="bigcount">${brickSvg}<div><b>${fmt(t.pieces)}</b><br><span>pièces, dont ${pl(t.unique,'modèle')} différent${t.unique>1?'s':''}</span></div></div>
     <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="qParts" type="search" placeholder="Pièce, couleur, référence" value="${esc(pq)}" aria-label="Rechercher une pièce"></div>
-    <div class="seg" role="group" aria-label="Tri"><button data-s="qty" aria-pressed="${pSort==='qty'}">Par quantité</button><button data-s="color" aria-pressed="${pSort==='color'}">Par couleur</button></div>
-    <div class="group" style="margin-bottom:12px"><label class="row"><span class="grow">Inclure les pièces de rechange</span><input type="checkbox" class="toggle" id="spares" ${spares?'checked':''}></label></div>
+    <div class="seg" role="group" aria-label="Tri"><button data-s="qty" aria-pressed="${pSort==='qty'}">Les plus nombreuses</button><button data-s="color" aria-pressed="${pSort==='color'}">Par couleur</button></div>
+    <div class="group" style="margin-bottom:12px"><label class="row"><span class="grow">Compter les pièces de rechange</span><input type="checkbox" class="toggle" id="spares" ${spares?'checked':''}></label></div>
     <div class="group">${shown.map(e=>`<div class="row part">${e.img?`<img src="${esc(e.img)}" alt="" loading="lazy">`:'<img alt="">'}
-      <div class="grow">${esc(e.name)}<small><span class="sw" style="background:#${esc(e.rgb)}"></span>${esc(e.cname)} · ${esc(e.pn)} · ${esc([...e.sets].join(', '))}</small></div>
-      <span class="qty">× ${fmt(e.qty)}</span></div>`).join('')||'<div class="row">Aucun résultat.</div>'}</div>
+      <div class="grow">${esc(e.name)}<small><span class="brick" style="background:#${esc(e.rgb)};color:#${esc(e.rgb)}"></span>${esc(e.cname)} · ${esc(e.pn)} · ${esc([...e.sets].join(', '))}</small></div>
+      <span class="qty">× ${fmt(e.qty)}</span></div>`).join('')||'<div class="row">Aucune pièce ne correspond.</div>'}</div>
     ${arr.length>pLimit?`<button class="btn plain" id="more" style="margin-top:12px">Afficher plus (${fmt(arr.length-pLimit)} restantes)</button>`:''}`;
   const qi=$('#qParts');qi.oninput=()=>{pq=qi.value.toLowerCase();pLimit=150;renderParts();const n=$('#qParts');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
   b.querySelectorAll('.seg button').forEach(x=>x.onclick=()=>{pSort=x.dataset.s;renderParts()});
-  $('#spares').onchange=e=>{spares=e.target.checked;renderParts()};
+  $('#spares').onchange=e=>{spares=e.target.checked;renderParts();renderSets()};
   const mo=$('#more');if(mo)mo.onclick=()=>{pLimit+=300;renderParts()};
 }
 
@@ -285,35 +350,43 @@ function openSheet(title,html){
 }
 function closeSheet(){
   const sh=$('#sheet'),sc=$('#scrim');sh.classList.remove('on');sc.classList.remove('on');
-  setTimeout(()=>{sh.classList.add('hidden');sc.classList.add('hidden')},320);
+  setTimeout(()=>{sh.classList.add('hidden');sc.classList.add('hidden')},340);
   lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true});
 }
 $('#closeBtn').onclick=closeSheet;$('#scrim').onclick=closeSheet;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').classList.contains('hidden'))closeSheet()});
 
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const c=document.createElement('div');c.className='confetti';
+  const cols=['#e3000b','#ffd500','#0069b4','#00a650','#ff8a00','#fff'];
+  c.innerHTML=Array.from({length:42},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%cols.length]};--x:${(Math.random()*160-80)|0}px;--r:${(Math.random()*720-360)|0}deg;animation-delay:${(Math.random()*.35).toFixed(2)}s"></i>`).join('');
+  document.body.appendChild(c);setTimeout(()=>c.remove(),2200);
+}
+
 function openAdd(){
   if(!S.key){show('settings');$('#key').focus();return}
-  openSheet('Ajouter un set',`<form id="addForm" novalidate>
+  openSheet('Nouvelle boîte',`<form id="addForm" novalidate>
     <input class="field" id="num" type="text" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Numéro du set, ex. 42172" aria-label="Numéro du set">
     <div class="status" id="st" role="status"></div>
-    <button class="btn" id="go">Ajouter</button></form>
-    <p class="note">Le numéro figure sur la boîte et en couverture de la notice.</p>`);
-  setTimeout(()=>$('#num').focus(),340);
+    <button class="btn" id="go">Ajouter à l'étagère</button></form>
+    <p class="note">Le numéro est imprimé sur la boîte et sur la couverture de la notice.</p>`);
+  setTimeout(()=>$('#num').focus(),360);
   $('#addForm').onsubmit=async e=>{
     e.preventDefault();
     const raw=$('#num').value;if(!raw.trim())return;
     const num=normNum(raw),st=$('#st'),go=$('#go');
-    if(S.sets.some(s=>s.num===num)){st.className='status err';st.textContent='Ce set est déjà dans la collection.';return}
-    go.disabled=true;st.className='status';st.textContent='Recherche du set…';
+    if(S.sets.some(s=>s.num===num)){st.className='status err';st.textContent='Cette boîte est déjà sur l\'étagère.';return}
+    go.disabled=true;st.className='status';st.textContent='Recherche de la boîte…';
     try{
       const s=await rb(`/sets/${encodeURIComponent(num)}/`);
       let theme='';try{theme=(await rb(`/themes/${s.theme_id}/`)).name}catch(_){}
-      st.textContent=`${s.name} : chargement des pièces…`;
-      const parts=await rbAll(`/sets/${encodeURIComponent(num)}/parts/?page_size=1000&inc_minifig_parts=1`,(n,c)=>st.textContent=`${s.name} : ${fmt(n)} / ${fmt(c)} lignes de pièces…`);
+      st.textContent=`${s.name} : on compte les pièces…`;
+      const parts=await rbAll(`/sets/${encodeURIComponent(num)}/parts/?page_size=1000&inc_minifig_parts=1`,(n,c)=>st.textContent=`${s.name} : ${fmt(n)} / ${fmt(c)} sortes de pièces…`);
       const inv=parts.map(p=>[p.part.part_num,p.part.name,p.color.name,p.color.rgb,p.quantity,p.is_spare?1:0,p.part.part_img_url||'']);
       const set={num:s.set_num,name:s.name,year:s.year,theme:theme||'LEGO',numParts:s.num_parts,img:s.set_img_url||'',url:s.set_url||'',inv,added:Date.now()};
-      S.sets.push(set);save();renderSets();renderParts();
-      openSet(set.num);
+      S.sets.push(set);save();justAdded=set.num;renderSets();renderParts();
+      confetti();openSet(set.num);
     }catch(err){st.className='status err';st.textContent=err.message;go.disabled=false}
   };
 }
@@ -326,7 +399,7 @@ function openSet(num){
       <div class="row"><span class="grow">Numéro</span><span>${esc(shortNum(s.num))}</span></div>
       <div class="row"><span class="grow">Thème</span><span>${esc(s.theme)}</span></div>
       <div class="row"><span class="grow">Année</span><span>${esc(s.year)}</span></div>
-      <div class="row"><span class="grow">Pièces dans l'inventaire</span><span class="qty">${fmt(real)}</span></div>
+      <div class="row"><span class="grow">Pièces à compter</span><span class="qty">${fmt(real)}</span></div>
     </div>
     <h2>Construire</h2>
     <div class="group">
@@ -334,17 +407,17 @@ function openSet(num){
       ${s.url?`<a class="row" href="${esc(s.url)}" target="_blank" rel="noopener"><span class="grow">Fiche Rebrickable<small>Inventaire détaillé, minifigs</small></span></a>`:''}
       <a class="row" href="https://brickset.com/sets/${encodeURIComponent(s.num)}" target="_blank" rel="noopener"><span class="grow">Fiche Brickset<small>Photos, notices, avis</small></span></a>
     </div>
-    <h2>Autres modèles avec ces pièces</h2>
-    <div id="mocs"><p class="status">Chargement des modèles alternatifs…</p></div>
-    <div style="margin-top:28px"><button class="btn danger" id="rm">Retirer de la collection</button></div>`);
+    <h2>Autres choses à construire avec ces pièces</h2>
+    <div id="mocs"><p class="status">Recherche d'idées…</p></div>
+    <div style="margin-top:28px"><button class="btn danger" id="rm">Retirer de l'étagère</button></div>`);
   const rm=$('#rm');let armed=false;
   rm.onclick=()=>{
-    if(!armed){armed=true;rm.textContent='Confirmer le retrait';rm.style.background='var(--danger)';rm.style.color='#fff';setTimeout(()=>{if(armed){armed=false;rm.textContent='Retirer de la collection';rm.style.background='';rm.style.color=''}},4000);return}
+    if(!armed){armed=true;rm.textContent='Confirmer le retrait';rm.style.background='var(--danger)';rm.style.color='#fff';setTimeout(()=>{if(armed){armed=false;rm.textContent="Retirer de l'étagère";rm.style.background='';rm.style.color=''}},4000);return}
     S.sets=S.sets.filter(x=>x.num!==num);save();renderSets();renderParts();closeSheet();
   };
   rb(`/sets/${encodeURIComponent(num)}/alternates/?page_size=24`).then(j=>{
     const el=$('#mocs');if(!el)return;
-    if(!j.results.length){el.innerHTML='<p class="note" style="margin:0 4px">Aucun modèle alternatif publié pour ce set.</p>';return}
+    if(!j.results.length){el.innerHTML='<p class="note" style="margin:0 4px">Pas encore d\'autre modèle publié pour ce set.</p>';return}
     el.innerHTML=`<div class="mocs">${j.results.map(m=>`<a class="moc" href="${esc(m.moc_url)}" target="_blank" rel="noopener">
       ${m.moc_img_url?`<img src="${esc(m.moc_img_url)}" alt="" loading="lazy">`:''}<div>${esc(m.name)}<br><span>${fmt(m.num_parts)} pcs${m.designer_name?' · '+esc(m.designer_name):''}</span></div></a>`).join('')}</div>
       <p class="note" style="margin:8px 4px 0">Créations de la communauté Rebrickable. Certaines notices sont payantes.</p>`;
@@ -366,7 +439,7 @@ keyIn.onchange=()=>{S.key=keyIn.value.trim();save();renderSets()};
 $('#exportBtn').onclick=()=>{
   const data=JSON.stringify({version:1,exported:new Date().toLocaleString('fr-FR'),sets:S.sets});
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
-  const d=new Date();a.download=`mes-briques-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+  const d=new Date();a.download=`legos-de-leon-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
   document.body.appendChild(a);a.click();a.remove();
   $('#saveNote').textContent='Sauvegarde exportée.';
 };
@@ -376,8 +449,8 @@ $('#importIn').onchange=async e=>{
     const j=JSON.parse(await f.text());if(!Array.isArray(j.sets))throw 0;
     const have=new Set(S.sets.map(s=>s.num));let n=0;
     for(const s of j.sets)if(s&&s.num&&!have.has(s.num)){S.sets.push(s);n++}
-    save();renderSets();renderParts();$('#saveNote').textContent=`${n} set${n>1?'s':''} importé${n>1?'s':''}.`;
-  }catch(_){$('#saveNote').textContent="Ce fichier n'est pas une sauvegarde Mes briques."}
+    save();renderSets();renderParts();$('#saveNote').textContent=`${n} boîte${n>1?'s':''} importée${n>1?'s':''}.`;
+  }catch(_){$('#saveNote').textContent="Ce fichier n'est pas une sauvegarde de l'app."}
   e.target.value='';
 };
 

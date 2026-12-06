@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mes briques">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Mes briques</title>
+<style>
+/* VOICE  : outil familial, calme, iOS natif ; la boîte est le seul moment expressif.
+   IDEA   : une étagère de boîtes. Chaque set devient sa boîte, couleur dérivée du thème.
+   COLOUR : couleurs système iOS (groupées), accent rouge brique pour les actions.
+   TYPE   : police système (SF), échelle iOS : 34 / 22 / 17 / 13.
+   LAYOUT : grands titres, listes groupées, feuilles modales, barre d'onglets flottante. */
+:root{
+  --bg:#f2f2f7;--card:#fff;--fill:rgba(118,118,128,.12);--ink:#000;--ink2:rgba(60,60,67,.64);
+  --sep:rgba(60,60,67,.18);--tint:#c8102e;--tint-ink:#fff;--bar:rgba(249,249,249,.78);
+  --ok:#248a3d;--danger:#d70015;
+  --sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#000;--card:#1c1c1e;--fill:rgba(118,118,128,.24);--ink:#fff;--ink2:rgba(235,235,245,.64);
+  --sep:rgba(84,84,88,.6);--tint:#ff5a52;--tint-ink:#000;--bar:rgba(30,30,30,.78);--ok:#30d158;--danger:#ff6961}}
+@media (prefers-contrast:more){:root{--ink2:rgba(60,60,67,.85);--sep:rgba(60,60,67,.4)}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--tint)}
+:focus-visible{outline:3px solid var(--tint);outline-offset:2px;border-radius:8px}
+.hidden{display:none!important}
+.view{padding:calc(var(--sat) + 8px) max(16px,env(safe-area-inset-left)) calc(110px + var(--sab));max-width:1100px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:44px}
+h1{font-size:34px;line-height:41px;font-weight:700;margin:0 0 10px;letter-spacing:.01em}
+h2{font-size:13px;font-weight:400;color:var(--ink2);text-transform:none;margin:26px 16px 7px}
+.sub{color:var(--ink2);font-size:15px;margin:-6px 0 14px}
+.iconbtn{width:44px;height:44px;border:0;border-radius:22px;background:var(--fill);display:grid;place-items:center;cursor:pointer}
+.iconbtn svg{width:22px;height:22px;stroke:var(--tint);fill:none;stroke-width:2.4;stroke-linecap:round}
+.search{display:flex;align-items:center;gap:6px;background:var(--fill);border-radius:10px;padding:0 10px;height:38px;margin-bottom:14px}
+.search svg{width:17px;height:17px;stroke:var(--ink2);fill:none;stroke-width:2.2;flex:none}
+.search input{border:0;background:none;outline:none;flex:1;height:100%;font-size:17px}
+.group{background:var(--card);border-radius:12px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 16px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.row .grow{flex:1}
+.row small{display:block;color:var(--ink2);font-size:13px;margin-top:2px}
+a.row{text-decoration:none;color:var(--ink)}
+a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
+.row input[type=text],.row input[type=password]{border:0;background:none;outline:none;flex:1;text-align:right;font-size:17px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border:0;border-radius:12px;background:var(--tint);color:var(--tint-ink);font-weight:600;cursor:pointer}
+.btn.plain{background:var(--card);color:var(--tint)}
+.btn.danger{background:var(--card);color:var(--danger)}
+.btn:disabled{opacity:.45}
+.note{font-size:13px;color:var(--ink2);margin:8px 16px 0;line-height:1.4}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,158px),1fr));gap:22px 18px}
+.boxbtn{all:unset;cursor:pointer;display:block}
+.boxbtn:focus-visible .box{outline:3px solid var(--tint);outline-offset:3px}
+.box{--h:0;position:relative;aspect-ratio:1/1.08;border-radius:9px;color:#fff;overflow:hidden;
+  background:linear-gradient(165deg,hsl(var(--h) 68% 44%),hsl(var(--h) 72% 30%));
+  box-shadow:0 1px 0 rgba(255,255,255,.35) inset,7px 7px 0 -1px hsl(var(--h) 60% 20%),0 12px 22px -10px rgba(0,0,0,.45);
+  display:flex;flex-direction:column;padding:9px;margin-right:7px;margin-bottom:7px}
+.box .studs{height:12px;margin:-2px -2px 6px;background:radial-gradient(circle,rgba(255,255,255,.28) 3px,transparent 3.6px) 0 0/14px 12px}
+.box .meta{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;font-weight:600;letter-spacing:.02em;text-shadow:0 1px 1px rgba(0,0,0,.3)}
+.box .pic{flex:1;margin:6px 0;border-radius:6px;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.25) inset}
+.box .pic img{max-width:92%;max-height:92%;object-fit:contain}
+.box .num{font-size:24px;font-weight:800;line-height:1;letter-spacing:-.01em;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.box .pcs{font-size:11px;font-weight:600;background:rgba(0,0,0,.28);border-radius:20px;padding:2px 7px}
+.box .foot{display:flex;justify-content:space-between;align-items:flex-end;gap:6px}
+.cap{margin:8px 2px 0;font-size:15px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cap small{display:block;font-weight:400;color:var(--ink2);font-size:13px;margin-top:2px}
+.box.big{max-width:340px;margin:4px auto 18px;aspect-ratio:1/1.02;padding:14px}
+.box.big .meta{font-size:13px}.box.big .num{font-size:40px}.box.big .pcs{font-size:13px}
+.box.big .studs{height:16px;background-size:18px 16px}
+.empty{text-align:center;padding:48px 20px;color:var(--ink2)}
+.empty b{display:block;color:var(--ink);font-size:22px;margin-bottom:6px}
+.empty .btn{max-width:280px;margin:18px auto 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.stat{background:var(--card);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--ink2)}
+</style>
+<main id="v-sets" class="view">
+  <div class="top"><button class="iconbtn" id="addBtn" aria-label="Ajouter un set"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <h1>Collection</h1>
+  <div id="setsBody"></div>
+</main>
+
+<style>
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--fill);border-radius:9px;padding:2px;margin-bottom:12px}
+.seg button{border:0;background:none;min-height:36px;border-radius:7px;font-size:15px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.12);font-weight:600}
+.part img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:8px;flex:none}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px;box-shadow:0 0 0 .5px rgba(0,0,0,.35)}
+.qty{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.toggle{appearance:none;width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
+.toggle:checked{background:var(--ok)}.toggle:checked::after{transform:translateX(20px)}
+</style>
+<main id="v-parts" class="view hidden">
+  <div class="top"></div>
+  <h1>Pièces</h1>
+  <div id="partsBody"></div>
+</main>
+
+<main id="v-settings" class="view hidden">
+  <div class="top"></div>
+  <h1>Réglages</h1>
+  <h2>Rebrickable</h2>
+  <div class="group">
+    <label class="row"><span>Clé API</span><input type="password" id="key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Coller la clé"></label>
+  </div>
+  <p class="note">Clé gratuite : crée un compte sur rebrickable.com, puis Profil › Paramètres › API. Elle reste dans ce navigateur.</p>
+  <h2>Sauvegarde</h2>
+  <div class="group">
+    <button class="row" id="exportBtn" style="border:0;background:none;width:100%;text-align:left;color:var(--tint);cursor:pointer">Exporter la collection</button>
+    <label class="row" style="color:var(--tint);cursor:pointer">Importer une sauvegarde<input type="file" id="importIn" accept="application/json,.json" class="hidden"></label>
+  </div>
+  <p class="note" id="saveNote">La collection est enregistrée dans ce navigateur. Exporte-la de temps en temps pour la garder en sécurité.</p>
+  <h2>À propos</h2>
+  <div class="group">
+    <a class="row" href="https://rebrickable.com/api/" target="_blank" rel="noopener"><span class="grow">Données : Rebrickable</span></a>
+    <a class="row" href="https://www.lego.com/fr-fr/service/building-instructions" target="_blank" rel="noopener"><span class="grow">Notices officielles</span></a>
+  </div>
+  <p class="note">LEGO® est une marque du groupe LEGO, qui ne soutient pas cette application.</p>
+</main>
+
+<style>
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--sab));display:flex;gap:4px;padding:5px;border-radius:30px;background:var(--bar);
+  -webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:0 6px 24px rgba(0,0,0,.16),0 0 0 .5px var(--sep);z-index:5}
+@media (prefers-reduced-transparency:reduce){.tabs{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
+.tabs button{border:0;background:none;min-width:84px;min-height:50px;border-radius:25px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--ink2);cursor:pointer}
+.tabs svg{width:24px;height:24px;fill:currentColor}
+.tabs button[aria-selected=true]{color:var(--tint);background:var(--fill)}
+</style>
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" data-v="sets" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v9l-9 5-9-5z" opacity=".35"/><path d="M12 13l9-5v9l-9 5zM3 8l9 5v9l-9-5z"/></svg>Collection</button>
+  <button role="tab" data-v="parts" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="2" y="10" width="20" height="10" rx="2"/><rect x="5" y="6" width="5" height="5" rx="1.5"/><rect x="14" y="6" width="5" height="5" rx="1.5"/></svg>Pièces</button>
+  <button role="tab" data-v="settings" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zm9 4.6v-2.2l-2.4-.6a7 7 0 00-.8-1.9l1.3-2.1-1.6-1.6-2.1 1.3a7 7 0 00-1.9-.8L13.1 3h-2.2l-.6 2.4a7 7 0 00-1.9.8L6.3 4.9 4.7 6.5 6 8.6a7 7 0 00-.8 1.9L3 10.9v2.2l2.4.6c.2.7.4 1.3.8 1.9l-1.3 2.1 1.6 1.6 2.1-1.3c.6.4 1.2.6 1.9.8l.6 2.4h2.2l.6-2.4c.7-.2 1.3-.4 1.9-.8l2.1 1.3 1.6-1.6-1.3-2.1c.4-.6.6-1.2.8-1.9z"/></svg>Réglages</button>
+</nav>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:10;opacity:0;transition:opacity .25s}
+.scrim.on{opacity:1}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:calc(100% - var(--sat) - 12px);background:var(--bg);border-radius:14px 14px 0 0;z-index:11;
+  overflow:auto;overscroll-behavior:contain;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);padding:0 16px calc(24px + var(--sab));max-width:720px;margin:0 auto}
+.sheet.on{transform:none}
+.sheet .grab{width:36px;height:5px;border-radius:3px;background:var(--sep);margin:6px auto 0}
+.sheet header{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;justify-content:space-between;min-height:52px;margin:0 -16px;padding:0 8px 0 16px;z-index:1}
+.sheet header b{font-size:17px}
+.close{border:0;background:none;color:var(--tint);font-weight:600;min-height:44px;padding:0 8px;cursor:pointer}
+.field{width:100%;height:50px;border:0;border-radius:12px;background:var(--card);padding:0 16px;font-size:17px;outline:none}
+.status{min-height:22px;margin:12px 4px;font-size:15px;color:var(--ink2)}
+.status.err{color:var(--danger)}
+.mocs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.moc{background:var(--card);border-radius:12px;overflow:hidden;text-decoration:none;color:var(--ink);font-size:13px}
+.moc img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#fff;display:block}
+.moc div{padding:8px 10px}
+.moc span{color:var(--ink2)}
+</style>
+<div class="scrim hidden" id="scrim"></div>
+<section class="sheet hidden" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="grab"></div>
+  <header><b id="sheetTitle"></b><button class="close" id="closeBtn">OK</button></header>
+  <div id="sheetBody"></div>
+</section>
+
+<script>
+{
+const API='https://rebrickable.com/api/v3/lego';
+const STORE='mes-briques-v1';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('fr-FR');
+const pl=(n,w)=>fmt(n)+' '+w+(n>1?'s':'');
+
+let S={key:'',sets:[]};
+try{const raw=localStorage.getItem(STORE);if(raw)S={...S,...JSON.parse(raw)}}catch(e){}
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){$('#saveNote').textContent="Impossible d'enregistrer dans ce navigateur : pense à exporter la collection."}};
+
+const hue=t=>{let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))%360;return h};
+const normNum=v=>{v=v.trim().replace(/\s+/g,'');return /-\d+$/.test(v)?v:v+'-1'};
+const shortNum=n=>n.replace(/-1$/,'');
+const legoUrl=n=>'https://www.lego.com/fr-fr/service/building-instructions/'+encodeURIComponent(n.split('-')[0]);
+
+async function rb(url){
+  if(!S.key)throw new Error("Ajoute d'abord ta clé Rebrickable dans Réglages.");
+  let r;
+  try{r=await fetch(url.startsWith('http')?url:API+url,{headers:{Authorization:'key '+S.key,Accept:'application/json'}})}
+  catch(e){throw new Error('Rebrickable ne répond pas. Vérifie ta connexion.')}
+  if(r.status===404)throw new Error('Set introuvable. Vérifie le numéro sur la boîte.');
+  if(r.status===401||r.status===403)throw new Error('Clé API refusée. Vérifie-la dans Réglages.');
+  if(r.status===429)throw new Error('Trop de requêtes. Réessaie dans une minute.');
+  if(!r.ok)throw new Error('Erreur Rebrickable ('+r.status+').');
+  return r.json();
+}
+async function rbAll(path,onPage){
+  let url=API+path,out=[];
+  while(url){const j=await rb(url);out.push(...j.results);onPage&&onPage(out.length,j.count);url=j.next}
+  return out;
+}
+
+/* ---------- Boîte générée ---------- */
+function boxHTML(s,big){
+  return `<div class="box${big?' big':''}" style="--h:${hue(s.theme)}">
+    <div class="studs"></div>
+    <div class="meta"><span>${esc(s.theme)}</span><span>${esc(s.year)}</span></div>
+    <div class="pic">${s.img?`<img src="${esc(s.img)}" alt="" loading="lazy">`:''}</div>
+    <div class="foot"><span class="num">${esc(shortNum(s.num))}</span><span class="pcs">${fmt(s.numParts)} pcs</span></div>
+  </div>`;
+}
+
+/* ---------- Collection ---------- */
+let q='';
+function renderSets(){
+  const b=$('#setsBody');
+  if(!S.sets.length){
+    b.innerHTML=`<div class="empty"><b>Aucun set pour l'instant</b>Ajoute le premier avec le numéro imprimé sur la boîte ou la notice.
+      <button class="btn" id="emptyAdd">${S.key?'Ajouter un set':'Configurer la clé API'}</button></div>`;
+    $('#emptyAdd').onclick=()=>S.key?openAdd():show('settings');
+    return;
+  }
+  const tot=totals();
+  const list=S.sets.filter(s=>!q||(s.name+' '+s.num+' '+s.theme).toLowerCase().includes(q)).sort((a,b)=>b.added-a.added);
+  b.innerHTML=`<div class="stats">
+      <div class="stat"><b>${fmt(S.sets.length)}</b><span>sets</span></div>
+      <div class="stat"><b>${fmt(tot.pieces)}</b><span>pièces</span></div>
+      <div class="stat"><b>${fmt(tot.unique)}</b><span>références</span></div></div>
+    <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="qSets" type="search" placeholder="Rechercher" value="${esc(q)}" aria-label="Rechercher un set"></div>
+    <div class="shelf">${list.map(s=>`<button class="boxbtn" data-num="${esc(s.num)}" aria-label="${esc(s.name)}">${boxHTML(s)}<p class="cap">${esc(s.name)}<small>${esc(s.theme)}</small></p></button>`).join('')||'<p class="sub">Aucun résultat.</p>'}</div>`;
+  const qi=$('#qSets');qi.oninput=()=>{q=qi.value.toLowerCase();renderSets();const n=$('#qSets');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
+  b.querySelectorAll('.boxbtn').forEach(x=>x.onclick=()=>openSet(x.dataset.num));
+}
+
+/* ---------- Pièces ---------- */
+let pq='',pSort='qty',spares=false,pLimit=150;
+function totals(){
+  const m=new Map();let pieces=0;
+  for(const s of S.sets)for(const p of s.inv||[]){
+    const [pn,name,cname,rgb,qty,spare,img]=p;
+    if(spare&&!spares)continue;
+    const k=pn+'|'+cname;const e=m.get(k)||{pn,name,cname,rgb,img,qty:0,sets:new Set()};
+    e.qty+=qty;e.sets.add(shortNum(s.num));m.set(k,e);pieces+=qty;
+  }
+  return {map:m,pieces,unique:m.size};
+}
+function renderParts(){
+  const b=$('#partsBody');
+  if(!S.sets.length){b.innerHTML='<div class="empty"><b>Pas encore de pièces</b>Ajoute un set dans Collection : ses pièces apparaîtront ici.</div>';return}
+  const t=totals();
+  let arr=[...t.map.values()].filter(e=>!pq||(e.name+' '+e.cname+' '+e.pn).toLowerCase().includes(pq));
+  arr.sort(pSort==='qty'?(a,b)=>b.qty-a.qty:(a,b)=>a.cname.localeCompare(b.cname,'fr')||b.qty-a.qty);
+  const shown=arr.slice(0,pLimit);
+  b.innerHTML=`<p class="sub">${pl(t.pieces,'pièce')}, ${pl(t.unique,'référence')} différente${t.unique>1?'s':''}</p>
+    <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="qParts" type="search" placeholder="Pièce, couleur, référence" value="${esc(pq)}" aria-label="Rechercher une pièce"></div>
+    <div class="seg" role="group" aria-label="Tri"><button data-s="qty" aria-pressed="${pSort==='qty'}">Par quantité</button><button data-s="color" aria-pressed="${pSort==='color'}">Par couleur</button></div>
+    <div class="group" style="margin-bottom:12px"><label class="row"><span class="grow">Inclure les pièces de rechange</span><input type="checkbox" class="toggle" id="spares" ${spares?'checked':''}></label></div>
+    <div class="group">${shown.map(e=>`<div class="row part">${e.img?`<img src="${esc(e.img)}" alt="" loading="lazy">`:'<img alt="">'}
+      <div class="grow">${esc(e.name)}<small><span class="sw" style="background:#${esc(e.rgb)}"></span>${esc(e.cname)} · ${esc(e.pn)} · ${esc([...e.sets].join(', '))}</small></div>
+      <span class="qty">× ${fmt(e.qty)}</span></div>`).join('')||'<div class="row">Aucun résultat.</div>'}</div>
+    ${arr.length>pLimit?`<button class="btn plain" id="more" style="margin-top:12px">Afficher plus (${fmt(arr.length-pLimit)} restantes)</button>`:''}`;
+  const qi=$('#qParts');qi.oninput=()=>{pq=qi.value.toLowerCase();pLimit=150;renderParts();const n=$('#qParts');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
+  b.querySelectorAll('.seg button').forEach(x=>x.onclick=()=>{pSort=x.dataset.s;renderParts()});
+  $('#spares').onchange=e=>{spares=e.target.checked;renderParts()};
+  const mo=$('#more');if(mo)mo.onclick=()=>{pLimit+=300;renderParts()};
+}
+
+/* ---------- Feuilles ---------- */
+let lastFocus=null;
+function openSheet(title,html){
+  lastFocus=document.activeElement;
+  $('#sheetTitle').textContent=title;$('#sheetBody').innerHTML=html;
+  const sh=$('#sheet'),sc=$('#scrim');sh.classList.remove('hidden');sc.classList.remove('hidden');
+  requestAnimationFrame(()=>{sh.classList.add('on');sc.classList.add('on')});
+  sh.scrollTop=0;setTimeout(()=>$('#closeBtn').focus({preventScroll:true}),50);
+}
+function closeSheet(){
+  const sh=$('#sheet'),sc=$('#scrim');sh.classList.remove('on');sc.classList.remove('on');
+  setTimeout(()=>{sh.classList.add('hidden');sc.classList.add('hidden')},320);
+  lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true});
+}
+$('#closeBtn').onclick=closeSheet;$('#scrim').onclick=closeSheet;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').classList.contains('hidden'))closeSheet()});
+
+function openAdd(){
+  if(!S.key){show('settings');$('#key').focus();return}
+  openSheet('Ajouter un set',`<form id="addForm" novalidate>
+    <input class="field" id="num" type="text" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Numéro du set, ex. 42172" aria-label="Numéro du set">
+    <div class="status" id="st" role="status"></div>
+    <button class="btn" id="go">Ajouter</button></form>
+    <p class="note">Le numéro figure sur la boîte et en couverture de la notice.</p>`);
+  setTimeout(()=>$('#num').focus(),340);
+  $('#addForm').onsubmit=async e=>{
+    e.preventDefault();
+    const raw=$('#num').value;if(!raw.trim())return;
+    const num=normNum(raw),st=$('#st'),go=$('#go');
+    if(S.sets.some(s=>s.num===num)){st.className='status err';st.textContent='Ce set est déjà dans la collection.';return}
+    go.disabled=true;st.className='status';st.textContent='Recherche du set…';
+    try{
+      const s=await rb(`/sets/${encodeURIComponent(num)}/`);
+      let theme='';try{theme=(await rb(`/themes/${s.theme_id}/`)).name}catch(_){}
+      st.textContent=`${s.name} : chargement des pièces…`;
+      const parts=await rbAll(`/sets/${encodeURIComponent(num)}/parts/?page_size=1000&inc_minifig_parts=1`,(n,c)=>st.textContent=`${s.name} : ${fmt(n)} / ${fmt(c)} lignes de pièces…`);
+      const inv=parts.map(p=>[p.part.part_num,p.part.name,p.color.name,p.color.rgb,p.quantity,p.is_spare?1:0,p.part.part_img_url||'']);
+      const set={num:s.set_num,name:s.name,year:s.year,theme:theme||'LEGO',numParts:s.num_parts,img:s.set_img_url||'',url:s.set_url||'',inv,added:Date.now()};
+      S.sets.push(set);save();renderSets();renderParts();
+      openSet(set.num);
+    }catch(err){st.className='status err';st.textContent=err.message;go.disabled=false}
+  };
+}
+
+function openSet(num){
+  const s=S.sets.find(x=>x.num===num);if(!s)return;
+  const real=(s.inv||[]).filter(p=>!p[5]).reduce((a,p)=>a+p[4],0);
+  openSheet(s.name,`${boxHTML(s,true)}
+    <div class="group">
+      <div class="row"><span class="grow">Numéro</span><span>${esc(shortNum(s.num))}</span></div>
+      <div class="row"><span class="grow">Thème</span><span>${esc(s.theme)}</span></div>
+      <div class="row"><span class="grow">Année</span><span>${esc(s.year)}</span></div>
+      <div class="row"><span class="grow">Pièces dans l'inventaire</span><span class="qty">${fmt(real)}</span></div>
+    </div>
+    <h2>Construire</h2>
+    <div class="group">
+      <a class="row" href="${legoUrl(s.num)}" target="_blank" rel="noopener"><span class="grow">Notice officielle<small>lego.com, PDF et appli Builder</small></span></a>
+      ${s.url?`<a class="row" href="${esc(s.url)}" target="_blank" rel="noopener"><span class="grow">Fiche Rebrickable<small>Inventaire détaillé, minifigs</small></span></a>`:''}
+      <a class="row" href="https://brickset.com/sets/${encodeURIComponent(s.num)}" target="_blank" rel="noopener"><span class="grow">Fiche Brickset<small>Photos, notices, avis</small></span></a>
+    </div>
+    <h2>Autres modèles avec ces pièces</h2>
+    <div id="mocs"><p class="status">Chargement des modèles alternatifs…</p></div>
+    <div style="margin-top:28px"><button class="btn danger" id="rm">Retirer de la collection</button></div>`);
+  const rm=$('#rm');let armed=false;
+  rm.onclick=()=>{
+    if(!armed){armed=true;rm.textContent='Confirmer le retrait';rm.style.background='var(--danger)';rm.style.color='#fff';setTimeout(()=>{if(armed){armed=false;rm.textContent='Retirer de la collection';rm.style.background='';rm.style.color=''}},4000);return}
+    S.sets=S.sets.filter(x=>x.num!==num);save();renderSets();renderParts();closeSheet();
+  };
+  rb(`/sets/${encodeURIComponent(num)}/alternates/?page_size=24`).then(j=>{
+    const el=$('#mocs');if(!el)return;
+    if(!j.results.length){el.innerHTML='<p class="note" style="margin:0 4px">Aucun modèle alternatif publié pour ce set.</p>';return}
+    el.innerHTML=`<div class="mocs">${j.results.map(m=>`<a class="moc" href="${esc(m.moc_url)}" target="_blank" rel="noopener">
+      ${m.moc_img_url?`<img src="${esc(m.moc_img_url)}" alt="" loading="lazy">`:''}<div>${esc(m.name)}<br><span>${fmt(m.num_parts)} pcs${m.designer_name?' · '+esc(m.designer_name):''}</span></div></a>`).join('')}</div>
+      <p class="note" style="margin:8px 4px 0">Créations de la communauté Rebrickable. Certaines notices sont payantes.</p>`;
+  }).catch(err=>{const el=$('#mocs');if(el)el.innerHTML=`<p class="status err">${esc(err.message)}</p>`});
+}
+
+/* ---------- Navigation ---------- */
+function show(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!=='v-'+v));
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+$('#addBtn').onclick=openAdd;
+
+/* ---------- Réglages ---------- */
+const keyIn=$('#key');keyIn.value=S.key;
+keyIn.onchange=()=>{S.key=keyIn.value.trim();save();renderSets()};
+$('#exportBtn').onclick=()=>{
+  const data=JSON.stringify({version:1,exported:new Date().toLocaleString('fr-FR'),sets:S.sets});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+  const d=new Date();a.download=`mes-briques-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+  document.body.appendChild(a);a.click();a.remove();
+  $('#saveNote').textContent='Sauvegarde exportée.';
+};
+$('#importIn').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const j=JSON.parse(await f.text());if(!Array.isArray(j.sets))throw 0;
+    const have=new Set(S.sets.map(s=>s.num));let n=0;
+    for(const s of j.sets)if(s&&s.num&&!have.has(s.num)){S.sets.push(s);n++}
+    save();renderSets();renderParts();$('#saveNote').textContent=`${n} set${n>1?'s':''} importé${n>1?'s':''}.`;
+  }catch(_){$('#saveNote').textContent="Ce fichier n'est pas une sauvegarde Mes briques."}
+  e.target.value='';
+};
+
+renderSets();renderParts();
+}
+</script>
+</body>
+</html>

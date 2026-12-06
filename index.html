@@ -117,7 +117,9 @@ a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
 .stat.b{background:var(--blue)}.stat.b::before{color:var(--blue)}
 .stat.g{background:var(--green)}.stat.g::before{color:var(--green)}
 .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:24px 18px}
-.boxbtn{all:unset;cursor:pointer;display:block;transition:transform .15s}
+.boxbtn{all:unset;cursor:pointer;display:block;transition:transform .15s;position:relative}
+.xq{position:absolute;top:-6px;right:-6px;z-index:3;min-width:30px;height:30px;padding:0 7px;border-radius:15px;background:#ffd500;color:#1b1400;font:800 15px/30px var(--round);text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.25);border:2px solid #fff}
+.stepper{display:flex;align-items:center;gap:6px}.stepper button{all:unset;cursor:pointer;width:34px;height:34px;border-radius:17px;background:var(--fill,#efeff4);display:grid;place-items:center;font:700 20px var(--round);color:var(--accent,#0069b4)}.stepper button:disabled{opacity:.3;cursor:default}.stepper b{min-width:28px;text-align:center;font:700 17px var(--round)}
 .boxbtn:active{transform:scale(.96) rotate(-1deg)}
 .boxbtn:focus-visible .face{outline:3px solid var(--tint);outline-offset:3px}
 .boxbtn.new .box{animation:drop .6s cubic-bezier(.3,1.6,.5,1)}
@@ -363,6 +365,7 @@ const pl=(n,w)=>fmt(n)+' '+w+(n>1?'s':'');
 
 let S={key:'',sets:[]};
 try{const raw=localStorage.getItem(STORE);if(raw)S={...S,...JSON.parse(raw)}}catch(e){}
+const cnt=s=>Math.max(1,s.qty||1),nBoxes=()=>S.sets.reduce((a,s)=>a+cnt(s),0);
 const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){$('#saveNote').textContent="Impossible d'enregistrer dans ce navigateur : pense à exporter la collection."}};
 
 const PALETTE=[0,212,140,24,268,190,330,96,228];
@@ -456,14 +459,14 @@ function zonesHTML(list){
   const g=new Map();
   for(const s of list){const u=s.universe||s.theme;if(!g.has(u))g.set(u,[]);g.get(u).push(s)}
   return [...g.entries()].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0])).map(([u,sets])=>{
-    const pcs=sets.reduce((a,s)=>a+(s.numParts||0),0);
+    const pcs=sets.reduce((a,s)=>a+(s.numParts||0)*cnt(s),0),nb=sets.reduce((a,s)=>a+cnt(s),0);
     const pics=sets.filter(s=>s.img).slice(0,3);
     return `<section class="zone" style="--h:${hue(u)}">
       <div class="zban" style="background-image:${DECOR[decorFor(u)]},linear-gradient(135deg,hsl(${hue(u)} 70% 46%),hsl(${hue(u)} 74% 30%))">
-        <div class="ztxt"><h3>${esc(u)}</h3><span>${pl(sets.length,'boîte')} · ${fmt(pcs)} pièces</span></div>
+        <div class="ztxt"><h3>${esc(u)}</h3><span>${pl(nb,'boîte')} · ${fmt(pcs)} pièces</span></div>
         <div class="zpics" aria-hidden="true">${pics.map(s=>`<img src="${esc(s.img)}" alt="" loading="lazy">`).join('')}</div>
       </div>
-      <div class="shelf">${sets.map(s=>`<button class="boxbtn${s.num===justAdded?' new':''}" data-num="${esc(s.num)}" aria-label="${esc(s.name)}">${boxHTML(s)}<p class="cap">${esc(s.name)}<small>${esc(s.theme!==u?s.theme+' · ':'')}${esc(s.year)}</small></p></button>`).join('')}</div>
+      <div class="shelf">${sets.map(s=>`<button class="boxbtn${s.num===justAdded?' new':''}" data-num="${esc(s.num)}" aria-label="${esc(s.name)}">${cnt(s)>1?`<span class="xq">×${cnt(s)}</span>`:''}${boxHTML(s)}<p class="cap">${esc(s.name)}<small>${esc(s.theme!==u?s.theme+' · ':'')}${esc(s.year)}</small></p></button>`).join('')}</div>
     </section>`}).join('');
 }
 
@@ -477,7 +480,7 @@ function renderHero(){
   // le plus récent au centre
   const order=[boxes[2],boxes[0],boxes[1],boxes[3]];
   $('#pile').innerHTML=order.join('');
-  const n=S.sets.length,t=totals().pieces;
+  const n=nBoxes(),t=totals().pieces;
   $('#heroLine').textContent=n?`${pl(n,'boîte')} et ${pl(t,'pièce')} à construire.`:'Toutes ses boîtes, toutes ses pièces.';
   $('#heroCta').innerHTML=n?'':`<button class="btn addbig" id="emptyAdd">${S.key?'Ajouter la première boîte':'Configurer la clé API'}</button>`;
   const ea=$('#emptyAdd');if(ea)ea.onclick=()=>S.key?openAdd():(show('settings'),$('#key').focus());
@@ -489,7 +492,7 @@ function renderSets(){
   const tot=totals();
   const list=S.sets.filter(s=>!q||(s.name+' '+s.num+' '+s.theme).toLowerCase().includes(q)).sort((a,b)=>b.added-a.added);
   b.innerHTML=`<div class="stats">
-      <div class="stat r"><b>${fmt(S.sets.length)}</b><span>boîte${S.sets.length>1?'s':''}</span></div>
+      <div class="stat r"><b>${fmt(nBoxes())}</b><span>boîte${nBoxes()>1?'s':''}</span></div>
       <div class="stat b"><b>${fmt(tot.pieces)}</b><span>pièces</span></div>
       <div class="stat g"><b>${fmt(new Set(S.sets.map(s=>s.universe||s.theme)).size)}</b><span>univers</span></div></div>
     ${badgesStrip()}
@@ -521,7 +524,7 @@ function totals(){
     const [pn,name,cname,rgb,qty,spare,img]=p;
     if(spare&&!spares)continue;
     const k=pn+'|'+cname;const e=m.get(k)||{pn,name,cname,rgb,img,qty:0,sets:new Set()};
-    e.qty+=qty;e.sets.add(shortNum(s.num));m.set(k,e);pieces+=qty;
+    const q=qty*cnt(s);e.qty+=q;e.sets.add(shortNum(s.num)+(cnt(s)>1?' ×'+cnt(s):''));m.set(k,e);pieces+=q;
   }
   return {map:m,pieces,unique:m.size};
 }
@@ -586,12 +589,16 @@ async function buildSet(num,say,pre){
   let figs=[];try{say(`${s.name} : on cherche les figurines…`);figs=await fetchFigs(num)}catch(_){figs=null}
   return {num:s.set_num,name:s.name,year:s.year,theme:tu.theme,themeId:s.theme_id,universe:tu.universe,numParts:s.num_parts,img:s.set_img_url||'',url:s.set_url||'',inv,figs,added:Date.now()};
 }
+function bumpSet(num,d){
+  const s=S.sets.find(x=>x.num===num);if(!s)return 0;
+  s.qty=Math.max(1,cnt(s)+d);save();cloudPut(s);renderSets();renderParts();renderFigs();return s.qty;
+}
 function storeSet(set){
   if(S.sets.some(x=>x.num===set.num))return false;
   S.sets.push(set);save();cloudPut(set);justAdded=set.num;renderSets();renderParts();renderFigs();return true;
 }
 async function addSet(num,st,lock){
-  if(S.sets.some(s=>s.num===num)){st.className='status err';st.textContent="Cette boîte est déjà sur l'étagère.";return false}
+  if(S.sets.some(s=>s.num===num)){const n=bumpSet(num,1);confetti();openSet(num);toast(`Un exemplaire de plus : ×${n} sur l'étagère`);return true}
   lock(true);st.className='status';st.textContent='Recherche de la boîte…';
   try{
     const set=await buildSet(num,t=>st.textContent=t);
@@ -663,11 +670,11 @@ async function scanFile(file){
     }
     if(!found.length){st.className='status err';st.textContent=`J'ai lu ${nums.slice(0,3).join(', ')}, mais aucun ne correspond à un set. Réessaie de plus près ou tape le numéro.`;return}
     st.textContent=found.length>1?'Plusieurs sets possibles : lequel est le bon ?':'Trouvé ! Touche le set pour l’ajouter.';
-    out.innerHTML=`<div class="group">${found.map(s=>{const have=S.sets.some(x=>x.num===s.set_num);
-      return `<button class="row cand" data-num="${esc(s.set_num)}" ${have?'disabled':''}>${s.set_img_url?`<img src="${esc(s.set_img_url)}" alt="">`:'<span class="ph"></span>'}
-      <span class="grow"><b>${esc(s.name)}</b><small>${esc(shortNum(s.set_num))} · ${esc(s.year)} · ${fmt(s.num_parts)} pcs${have?" · déjà sur l'étagère":''}</small></span>
-      <span class="plus" aria-hidden="true">${have?'✓':'+'}</span></button>`}).join('')}</div>`;
-    out.querySelectorAll('.cand:not([disabled])').forEach(b=>b.onclick=()=>addSet(b.dataset.num,st,on=>out.querySelectorAll('.cand').forEach(x=>x.disabled=on)));
+    out.innerHTML=`<div class="group">${found.map(s=>{const hs=S.sets.find(x=>x.num===s.set_num),have=!!hs;
+      return `<button class="row cand" data-num="${esc(s.set_num)}">${s.set_img_url?`<img src="${esc(s.set_img_url)}" alt="">`:'<span class="ph"></span>'}
+      <span class="grow"><b>${esc(s.name)}</b><small>${esc(shortNum(s.set_num))} · ${esc(s.year)} · ${fmt(s.num_parts)} pcs${have?` · déjà ×${cnt(hs)}, touche pour un de plus`:''}</small></span>
+      <span class="plus" aria-hidden="true">+</span></button>`}).join('')}</div>`;
+    out.querySelectorAll('.cand').forEach(b=>b.onclick=()=>addSet(b.dataset.num,st,on=>out.querySelectorAll('.cand').forEach(x=>x.disabled=on)));
   }catch(err){progCb=null;st.className='status err';st.textContent=err.message}
 }
 
@@ -704,6 +711,7 @@ function openSet(num){
   const real=(s.inv||[]).filter(p=>!p[5]).reduce((a,p)=>a+p[4],0);
   openSheet(s.name,`${boxHTML(s,true)}
     <div class="group">
+      <div class="row"><span class="grow">Exemplaires</span><span class="stepper"><button id="qm" aria-label="Un de moins" ${cnt(s)<2?'disabled':''}>−</button><b id="qv">${cnt(s)}</b><button id="qp" aria-label="Un de plus">+</button></span></div>
       <div class="row"><span class="grow">Numéro</span><span>${esc(shortNum(s.num))}</span></div>
       <div class="row"><span class="grow">Thème</span><span>${esc(s.theme)}</span></div>
       <div class="row"><span class="grow">Année</span><span>${esc(s.year)}</span></div>
@@ -720,6 +728,8 @@ function openSet(num){
     <div id="mocs"><p class="status">Recherche d'idées…</p></div>
     <div style="margin-top:28px"><button class="btn danger" id="rm">Retirer de l'étagère</button></div>`);
   $('#sheetBody').querySelectorAll('.sticker').forEach(x=>x.onclick=()=>openFig(x.dataset.id));
+  const qset=d=>{const n=bumpSet(num,d);$('#qv').textContent=n;$('#qm').disabled=n<2};
+  $('#qp').onclick=()=>qset(1);$('#qm').onclick=()=>qset(-1);
   const rm=$('#rm');let armed=false;
   rm.onclick=()=>{
     if(!armed){armed=true;rm.textContent='Confirmer le retrait';rm.style.background='var(--danger)';rm.style.color='#fff';setTimeout(()=>{if(armed){armed=false;rm.textContent="Retirer de l'étagère";rm.style.background='';rm.style.color=''}},4000);return}
@@ -840,7 +850,7 @@ async function candidate(n){
   B.cool.set(n,now+10000);
   const num=n+'-1';
   const have=S.sets.find(x=>x.num===num)||S.sets.find(x=>{const b=x.num.split('-')[0];return b.length>n.length&&b.includes(n)});
-  if(have){btoast('dup','Déjà sur l’étagère',`${shortNum(have.num)} · ${have.name}`,have.img);beep(330,.15);flash();return}
+  if(have){dupToast(have);beep(330,.15);flash();return}
   if(B.queue.includes(num))return;
   let info;
   try{info=await rb(`/sets/${encodeURIComponent(num)}/`)}catch(e){if(/introuvable/.test(e.message)){B.bad.add(n);return}btoast('err',n,e.message);return}
@@ -855,13 +865,20 @@ async function runQueue(info){
   while(B.queue.length){
     const num=B.queue[0];
     try{
-      if(S.sets.some(x=>x.num===num)){btoast('dup','Déjà sur l’étagère',num,null,num)}
+      const hv=S.sets.find(x=>x.num===num);if(hv){dupToast(hv)}
       else{const set=await buildSet(num,()=>{},preInfo[num]);storeSet(set);B.added++;bcount();
         btoast('ok','Ajouté !',`${shortNum(set.num)} · ${set.name}`,set.img,num,{label:'Annuler',fn:el=>undoBurst(set,el)});beep(1320,.18);if(!B.on)confetti()}
     }catch(e){btoast('err','Échec pour '+shortNum(num),e.message,null,num)}
     B.queue.shift();
   }
   B.adding=false;
+}
+function dupToast(have){
+  btoast('dup',cnt(have)>1?`Déjà sur l’étagère (×${cnt(have)})`:'Déjà sur l’étagère',`${shortNum(have.num)} · ${have.name}`,have.img,'d'+have.num,{label:'+1',fn:el=>{
+    const n=bumpSet(have.num,1);B.added++;bcount();beep(1320,.18);
+    el.className='btoast ok';el.querySelector('.ic').textContent='✓';el.querySelector('b').textContent=`Un de plus : ×${n}`;el.querySelector('.bact')?.remove();
+    clearTimeout(el._t);el._t=setTimeout(()=>el.remove(),3000);
+  }});
 }
 function undoBurst(set,el){
   S.sets=S.sets.filter(x=>x.num!==set.num);save();cloudDel(set.num);B.added=Math.max(0,B.added-1);bcount();
@@ -876,7 +893,7 @@ function allFigs(){
   const m=new Map();
   for(const s of S.sets)for(const f of s.figs||[]){
     const [id,name,qty,img]=f;const e=m.get(id)||{id,name,img,qty:0,sets:[]};
-    e.qty+=qty;e.sets.push(s);m.set(id,e);
+    e.qty+=qty*cnt(s);e.sets.push(s);m.set(id,e);
   }
   return [...m.values()].sort((a,b)=>a.name.localeCompare(b.name,'fr'));
 }
@@ -914,7 +931,7 @@ const IC={
   eye:'<svg viewBox="0 0 24 24"><path d="M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 11a4 4 0 110-8 4 4 0 010 8z"/></svg>'
 };
 function badgeList(){
-  const t=totals(),pcs=t.pieces,n=S.sets.length,unis=[...new Set(S.sets.map(s=>s.universe||s.theme))];
+  const t=totals(),pcs=t.pieces,n=nBoxes(),unis=[...new Set(S.sets.map(s=>s.universe||s.theme))];
   const figs=allFigs().reduce((a,f)=>a+f.qty,0),maxSet=Math.max(0,...S.sets.map(s=>s.numParts||0)),det=+(S.detective||0);
   const L=[];
   const tier=(id,label,ic,h,val,goal,txt)=>L.push({id,label,ic,h,got:val>=goal,val,goal,txt});
@@ -949,6 +966,11 @@ function openBadges(){
     <div class="bgrid">${got.map(badgeHTML).join('')}</div>${todo.length?`<h2>À débloquer</h2><div class="bgrid">${todo.map(badgeHTML).join('')}</div>`:''}`);
 }
 let toastTimer=null;
+function toast(msg){
+  let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}
+  t.innerHTML=`<div style="padding-left:8px"><b>${esc(msg)}</b></div>`;t.onclick=()=>t.classList.remove('on');
+  requestAnimationFrame(()=>t.classList.add('on'));clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),3000);
+}
 function checkBadges(){
   let seen;try{seen=JSON.parse(localStorage.getItem('legos-badges')||'null')}catch(_){seen=null}
   const got=badgeList().filter(b=>b.got);

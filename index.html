@@ -6,14 +6,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Légo de Léon">
+<meta name="apple-mobile-web-app-title" content="Mes Légo">
 <meta name="theme-color" content="#ffd500" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14110a" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='22' width='56' height='36' rx='6' fill='%23e3000b'/%3E%3Crect x='12' y='10' width='14' height='14' rx='4' fill='%23e3000b'/%3E%3Crect x='38' y='10' width='14' height='14' rx='4' fill='%23e3000b'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23ffd500'/%3E%3Crect x='30' y='78' width='120' height='70' rx='12' fill='%23e3000b'/%3E%3Crect x='46' y='52' width='30' height='30' rx='9' fill='%23e3000b'/%3E%3Crect x='104' y='52' width='30' height='30' rx='9' fill='%23e3000b'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
-<title>Les Légo de Léon</title>
+<title>Mes Légo</title>
 <style>
 /* VOICE  : la chambre de Léon. Joyeux, coloré, mais les commandes restent celles d'iOS.
    IDEA   : une pile de boîtes de jeu ; chaque set devient sa boîte en 3D.
@@ -143,7 +143,7 @@ a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
 <main id="v-sets" class="view" style="padding-top:0">
   <header class="hero">
     <div class="top"><button class="iconbtn" id="burstBtn" aria-label="Scan en continu" style="background:rgba(255,255,255,.55)"><svg viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 012-2h3M16 3h3a2 2 0 012 2v3M21 16v3a2 2 0 01-2 2h-3M8 21H5a2 2 0 01-2-2v-3M7 12h10"/></svg></button><button class="iconbtn" id="addBtn" aria-label="Ajouter un set" style="background:rgba(255,255,255,.55)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
-    <h1 id="appTitle">Les Légo de Léon</h1>
+    <h1 id="appTitle">Mes Légo</h1>
     <p id="heroLine">Toutes ses boîtes, toutes ses pièces.</p>
     <div id="cloudBanner"></div>
     <div class="pile" id="pile" aria-hidden="true"></div>
@@ -200,10 +200,10 @@ a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
   <h1>Réglages</h1>
   <h2>Collection partagée</h2>
   <div class="group" id="cloudBox"></div>
-  <p class="note" id="cloudNote">La collection est enregistrée dans la base de la famille et se synchronise sur tous vos appareils.</p>
+  <p class="note" id="cloudNote">Connecte-toi pour enregistrer la collection en ligne, la retrouver sur tous tes appareils et la partager avec la famille. Sans compte, elle reste sur cet appareil.</p>
   <h2>Collection</h2>
   <div class="group">
-    <label class="row"><span>Prénom</span><input type="text" id="kidIn" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="24" placeholder="Léon"></label>
+    <label class="row"><span>Prénom</span><input type="text" id="kidIn" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="24" placeholder="Prénom"></label>
   </div>
   <p class="note">Le prénom affiché dans le titre : « Les Légo de … ». Laisse vide pour utiliser le prénom du compte Google connecté.</p>
   <h2>Rebrickable</h2>
@@ -1086,7 +1086,7 @@ async function recognize(file){
     if(!r.ok)throw new Error('Le service de reconnaissance a renvoyé une erreur ('+r.status+').');
     const j=await r.json();const items=(j.items||[]).slice(0,3);
     if(!items.length){st.className='status err';st.textContent="Je n'ai pas reconnu de pièce. Essaie avec une photo plus nette, la pièce seule.";return}
-    st.textContent=`Je cherche dans les boîtes ${deName()}…`;
+    st.textContent=kidName()?`Je cherche dans les boîtes ${deName()}…`:'Je cherche dans tes boîtes…';
     const t=totals();const byPn=new Map();
     for(const e of t.map.values()){if(!byPn.has(e.pn))byPn.set(e.pn,[]);byPn.get(e.pn).push(e)}
     const rows=[];
@@ -1104,7 +1104,7 @@ async function recognize(file){
       const bl=(it.external_sites||[]).find(x=>x.name==='bricklink');
       return `<div class="row hit"><img src="${esc(it.img_url)}" alt="">
         <span class="grow"><b>${esc(it.name)}</b><small>${esc(it.id)}${it.category?' · '+esc(it.category):''}</small>
-        ${q?`<span class="own">${esc(kidName())} en a ${fmt(q)}</span><small style="margin-top:6px">${cols}</small><small>Dans : ${esc(sets.join(', '))}</small>`:'<span class="own no">Pas dans ses boîtes</span>'}
+        ${q?`<span class="own">${kidName()?esc(kidName())+' en a':'Tu en as'} ${fmt(q)}</span><small style="margin-top:6px">${cols}</small><small>Dans : ${esc(sets.join(', '))}</small>`:'<span class="own no">Pas dans ses boîtes</span>'}
         ${bl?`<small><a href="${esc(bl.url)}" target="_blank" rel="noopener">Voir sur BrickLink</a></small>`:''}</span>
         <span class="score">${Math.round(it.score*100)} %</span></div>`}).join('')}</div>`;
     S.detective=(+(S.detective||0))+1;save();renderSets();
@@ -1114,53 +1114,104 @@ async function recognize(file){
 /* ---------- Base de données familiale (Firebase) ---------- */
 const FB_CFG={apiKey:"AIzaSyBxE5qW5ekz_l-mBYoo3iJo-B6abWW3f0E",authDomain:"legos-de-leon.firebaseapp.com",projectId:"legos-de-leon",storageBucket:"legos-de-leon.firebasestorage.app",messagingSenderId:"173971462639",appId:"1:173971462639:web:bdd0846704fc6b4ce43e1a"};
 const FBV='10.12.2',FBU=`https://www.gstatic.com/firebasejs/${FBV}/`;
-let fb=null,unsub=null;const cloud={user:null,state:'loading',msg:''};
+let fb=null,unsub=null;const cloud={user:null,state:'loading',msg:'',cid:null,code:null,busy:false};
 const toCloud=x=>{const {inv,figs,...r}=x;const o={...r,invJson:JSON.stringify(inv||[])};if(figs)o.figsJson=JSON.stringify(figs);return o};
 const fromCloud=d=>{const {invJson,figsJson,...r}=d;let inv=[];try{inv=JSON.parse(invJson||'[]')}catch(_){}const o={...r,inv};if(figsJson){try{o.figs=JSON.parse(figsJson)}catch(_){}}return o};
 const docId=n=>String(n).replace(/\//g,'_');
-const cloudOn=()=>fb&&cloud.user&&cloud.state!=='err';
+const famRef=()=>fb.F.doc(fb.db,'families',cloud.cid),colRef=()=>fb.F.collection(fb.db,'families',cloud.cid,'sets'),userRef=()=>fb.F.doc(fb.db,'users',cloud.user.uid);
+const cloudOn=()=>fb&&cloud.user&&cloud.cid&&cloud.state!=='err';
 function cloudErr(e){
   cloud.state='err';
-  cloud.msg=e&&e.code==='permission-denied'?`Ce compte Google n'a pas accès à la collection ${deName()}. Demande à David de l'ajouter.`
+  cloud.msg=e&&e.code==='permission-denied'?"Ce compte Google n'a pas accès à cette collection."
     :"Synchronisation impossible pour l'instant ("+((e&&(e.code||e.message))||'erreur')+").";
   renderCloud();
 }
-function cloudPut(x){if(cloudOn())fb.F.setDoc(fb.F.doc(fb.col,docId(x.num)),toCloud(x)).catch(cloudErr)}
-function cloudDel(n){if(cloudOn())fb.F.deleteDoc(fb.F.doc(fb.col,docId(n))).catch(cloudErr)}
-function cloudKey(){if(cloudOn()&&S.key)fb.F.setDoc(fb.fam,{key:S.key},{merge:true}).catch(cloudErr)}
+function cloudPut(x){if(cloudOn())fb.F.setDoc(fb.F.doc(colRef(),docId(x.num)),toCloud(x)).catch(cloudErr)}
+function cloudDel(n){if(cloudOn())fb.F.deleteDoc(fb.F.doc(colRef(),docId(n))).catch(cloudErr)}
+function cloudKey(){if(cloudOn()&&S.key)fb.F.setDoc(famRef(),{key:S.key},{merge:true}).catch(cloudErr)}
 async function fbInit(){
   try{
     const [A,Au,F]=await Promise.all([import(FBU+'firebase-app.js'),import(FBU+'firebase-auth.js'),import(FBU+'firebase-firestore.js')]);
     const app=A.initializeApp(FB_CFG);
     const auth=Au.getAuth(app);
     let db;try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(_){db=F.getFirestore(app)}
-    fb={Au,F,auth,db,fam:F.doc(db,'families','leon'),col:F.collection(db,'families','leon','sets')};
+    fb={Au,F,auth,db};
     Au.getRedirectResult(auth).catch(e=>{if(e&&e.code)cloudErr(e)});
-    Au.onAuthStateChanged(auth,u=>{cloud.user=u;if(unsub){unsub();unsub=null}
+    Au.onAuthStateChanged(auth,u=>{cloud.user=u;cloud.cid=null;if(unsub){unsub();unsub=null}
       applyName();if(u)cloudStart();else{cloud.state='out';renderCloud()}});
   }catch(e){cloud.state='unavailable';renderCloud()}
 }
 async function cloudStart(){
   cloud.state='sync';renderCloud();
-  const F=fb.F;
+  const F=fb.F,u=cloud.user;
   try{
-    const fam=await F.getDoc(fb.fam);const d=fam.exists()?fam.data():{};
-    if(typeof d.kid==='string'&&d.kid!==(S.kid||'')){S.kid=d.kid;save()}
-    else if(d.kid===undefined&&S.kid)F.setDoc(fb.fam,{kid:S.kid},{merge:true}).catch(()=>{});
-    applyName();
-    if(d.key&&d.key!==S.key){S.key=d.key;keyIn.value=S.key;save()}
-    else if(!d.key&&S.key)await F.setDoc(fb.fam,{key:S.key},{merge:true});
-  }catch(e){return cloudErr(e)}
+    const us=await F.getDoc(userRef());
+    let cid=us.exists()?us.data().cid:null;
+    if(!cid){ /* première collection, créée avant les comptes : accès par e-mail */
+      try{const old=F.doc(fb.db,'families','leon'),snap=await F.getDoc(old);
+        if(snap.exists()){const d=snap.data(),up={members:F.arrayUnion(u.uid)};if(!d.owner)up.owner=u.uid;if(d.kid===undefined)up.kid='Léon';
+          await F.updateDoc(old,up);await F.setDoc(userRef(),{cid:'leon'});cid='leon'}}catch(_){}
+    }
+    if(!cid){cloud.state='choose';renderCloud();return}
+    await openCollection(cid,false);
+  }catch(e){cloudErr(e)}
+}
+async function openCollection(cid,merge){
+  const F=fb.F;cloud.cid=cid;
+  const snap=await F.getDoc(famRef());const d=snap.exists()?snap.data():{};
+  cloud.code=d.code||null;
+  if(typeof d.kid==='string'&&(d.kid||!merge))S.kid=d.kid;else if(S.kid)F.setDoc(famRef(),{kid:S.kid},{merge:true}).catch(()=>{});
+  applyName();
+  if(d.key&&d.key!==S.key){S.key=d.key;keyIn.value=S.key}
+  else if(!d.key&&S.key&&merge)F.setDoc(famRef(),{key:S.key},{merge:true}).catch(()=>{});
+  if(S.cid!==cid){S.cloudSynced=!merge;S.cid=cid}
+  save();
   let first=true;
-  unsub=F.onSnapshot(fb.col,snap=>{
+  unsub=F.onSnapshot(colRef(),snap=>{
     const remote=snap.docs.map(x=>fromCloud(x.data()));
     if(first){first=false;
       if(!S.cloudSynced){const have=new Set(remote.map(x=>x.num));
         for(const x of S.sets)if(!have.has(x.num)){cloudPut(x);remote.push(x)}}
-      S.cloudSynced=true;}
+      S.cloudSynced=true;save();}
     S.sets=remote;save();renderSets();renderParts();renderFigs();
     cloud.state='on';renderCloud();migrate();
   },cloudErr);
+}
+async function createCollection(){
+  const F=fb.F,u=cloud.user,ref=F.doc(F.collection(fb.db,'families'));
+  const fresh=!S.cid; /* collection locale jamais synchronisée : on l'emporte */
+  if(!fresh){S.sets=[];S.kid='';S.cid=null}
+  const data={owner:u.uid,members:[u.uid],kid:S.kid||'',created:Date.now()};if(S.key)data.key=S.key;
+  await F.setDoc(ref,data);await F.setDoc(userRef(),{cid:ref.id});
+  cloud.state='sync';renderCloud();await openCollection(ref.id,fresh);
+}
+const normCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+async function joinCollection(code){
+  const F=fb.F,u=cloud.user,c=normCode(code);
+  if(c.length<4)throw new Error('Tape le code reçu.');
+  const inv=await F.getDoc(F.doc(fb.db,'invites',c));
+  if(!inv.exists())throw new Error("Ce code n'existe pas. Vérifie-le.");
+  const cid=inv.data().cid;
+  await F.updateDoc(F.doc(fb.db,'families',cid),{members:F.arrayUnion(u.uid)});
+  await F.setDoc(userRef(),{cid});
+  S.sets=[];S.cid=null;S.kid='';cloud.state='sync';renderCloud();
+  await openCollection(cid,false);
+}
+async function inviteCode(){
+  if(cloud.code)return cloud.code;
+  const F=fb.F,A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  for(let i=0;i<5;i++){
+    const r=crypto.getRandomValues(new Uint8Array(6));const c=[...r].map(x=>A[x%A.length]).join('');
+    try{await F.setDoc(F.doc(fb.db,'invites',c),{cid:cloud.cid,by:cloud.user.uid,at:Date.now()});
+      await F.setDoc(famRef(),{code:c},{merge:true});cloud.code=c;return c}catch(e){if(e.code!=='permission-denied'||i===4)throw e}
+  }
+}
+async function leaveCollection(){
+  const F=fb.F;if(unsub){unsub();unsub=null}
+  try{await F.updateDoc(famRef(),{members:F.arrayRemove(cloud.user.uid)})}catch(_){}
+  await F.deleteDoc(userRef()).catch(()=>{});
+  cloud.cid=null;cloud.code=null;S.cid=null;S.sets=[];S.kid='';save();applyName();renderSets();renderParts();renderFigs();
+  cloud.state='choose';renderCloud();
 }
 async function signIn(){
   if(!fb)return;
@@ -1174,21 +1225,44 @@ async function signIn(){
   }
 }
 function signOut(){if(fb){fb.Au.signOut(fb.auth);cloud.msg=''}}
+async function cloudAct(btn,fn,out){
+  if(cloud.busy)return;cloud.busy=true;btn&&(btn.disabled=true);out&&(out.textContent='');
+  try{await fn()}catch(e){if(out){out.textContent=e.code==='permission-denied'?"Ce code n'est plus valable.":(e.message||'Erreur');out.className='status err'}else cloudErr(e)}
+  cloud.busy=false;btn&&(btn.disabled=false);
+}
 function renderCloud(){
   const box=$('#cloudBox'),ban=$('#cloudBanner'),u=cloud.user;
   const g='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M22 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.6a4.8 4.8 0 01-2.1 3.1v2.6h3.4c2-1.8 3.1-4.5 3.1-7.5z"/><path fill="#34A853" d="M12 22c2.8 0 5.2-.9 6.9-2.5l-3.4-2.6c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H2.7v2.7A10 10 0 0012 22z"/><path fill="#FBBC05" d="M6.2 13.6a6 6 0 010-3.8V7.1H2.7a10 10 0 000 9.2z"/><path fill="#EA4335" d="M12 6c1.5 0 2.9.5 4 1.5l3-3A10 10 0 002.7 7.1l3.5 2.7C7 7.8 9.3 6 12 6z"/></svg>';
+  const btn=(id,txt,st='')=>`<button class="row cloudbtn" id="${id}" style="${st}"><span class="grow">${txt}</span></button>`;
   let html='';
   if(cloud.state==='loading')html='<div class="row"><span class="grow">Connexion à la base…</span></div>';
   else if(cloud.state==='unavailable')html='<div class="row"><span class="grow">Base de données injoignable<small>La collection reste enregistrée sur cet appareil.</small></span></div>';
   else if(!u)html=`<button class="row cloudbtn" id="signInBtn">${g}<span class="grow">Se connecter avec Google</span></button>`;
-  else html=`<div class="row"><span class="grow">${esc(u.email)}<small>${cloud.state==='on'?'Synchronisée':cloud.state==='sync'?'Synchronisation…':esc(cloud.msg)}</small></span><span class="dot ${cloud.state}"></span></div>
-    <button class="row cloudbtn" id="signOutBtn" style="color:var(--danger)"><span class="grow">Se déconnecter</span></button>`;
-  box.innerHTML=html;
-  ban.innerHTML=(cloud.state==='out'||(!u&&cloud.state!=='loading'&&cloud.state!=='unavailable'))?`<button class="cloudpill" id="signInBtn2">${g}<span>Se connecter pour retrouver la collection de la famille</span></button>`
+  else{
+    const st={on:'Synchronisée',sync:'Synchronisation…',choose:'Pas encore de collection en ligne'}[cloud.state]||cloud.msg;
+    html=`<div class="row"><span class="grow">${esc(u.email)}<small>${esc(st)}</small></span><span class="dot ${cloud.state==='choose'?'':cloud.state}"></span></div>`;
+    if(cloud.state==='choose')html+=btn('createBtn',S.sets.length&&!S.cid?`Créer ma collection en ligne<small>Avec les ${pl(S.sets.length,'boîte')} de cet appareil</small>`:'Créer ma collection',"color:var(--tint)")
+      +`<form class="row" id="joinForm" style="gap:8px"><input id="joinIn" class="grow" style="border:0;background:none;font:600 17px var(--round);letter-spacing:.12em;text-transform:uppercase;outline:none;min-width:0" placeholder="Code d'invitation" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8"><button class="btn" style="width:auto;padding:0 16px;height:36px;font-size:15px">Rejoindre</button></form>`;
+    if(cloud.state==='on')html+=btn('inviteBtn',cloud.code?`Code d'invitation : <b style="letter-spacing:.12em">${esc(cloud.code)}</b><small>Touche pour le partager</small>`:'Inviter un proche<small>Partage la collection avec un autre compte</small>',"color:var(--tint)");
+    if(cloud.state==='on'||cloud.state==='err')html+=btn('leaveBtn','Quitter cette collection',"color:var(--ink2)");
+    html+=btn('signOutBtn','Se déconnecter',"color:var(--danger)");
+  }
+  box.innerHTML=html+'<div class="status" id="cloudSt" role="status" style="padding:0 16px"></div>';
+  ban.innerHTML=(cloud.state==='out'||(!u&&cloud.state!=='loading'&&cloud.state!=='unavailable'))?`<button class="cloudpill" id="signInBtn2">${g}<span>Se connecter pour sauvegarder et partager la collection</span></button>`
+    :(u&&cloud.state==='choose')?`<button class="cloudpill" id="goSettings"><span>Crée ta collection en ligne ou rejoins celle de ta famille</span></button>`
     :(u&&cloud.state==='err')?`<button class="cloudpill" id="goSettings"><span>${esc(cloud.msg)}</span></button>`:'';
   [$('#signInBtn'),$('#signInBtn2')].forEach(b=>b&&(b.onclick=signIn));
   const so=$('#signOutBtn');if(so)so.onclick=signOut;
   const gs=$('#goSettings');if(gs)gs.onclick=()=>show('settings');
+  const out=$('#cloudSt');
+  const cb=$('#createBtn');if(cb)cb.onclick=()=>cloudAct(cb,createCollection,out);
+  const jf=$('#joinForm');if(jf)jf.onsubmit=e=>{e.preventDefault();cloudAct(jf.querySelector('button'),()=>joinCollection($('#joinIn').value),out)};
+  const ib=$('#inviteBtn');if(ib)ib.onclick=()=>cloudAct(ib,async()=>{
+    const c=await inviteCode();renderCloud();
+    const txt=`Rejoins la collection Légo ${kidName()?deName():''} : ouvre ${location.origin+location.pathname}, connecte-toi dans Réglages et tape le code ${c}`.replace('  ',' ');
+    if(navigator.share)navigator.share({text:txt}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>{$('#cloudSt').textContent='Message copié, colle-le dans un SMS.'}).catch(()=>{});
+  },out);
+  const lb=$('#leaveBtn');if(lb){let armed=false;lb.onclick=()=>{if(!armed){armed=true;lb.querySelector('.grow').textContent='Confirmer : quitter la collection';lb.style.color='var(--danger)';return}cloudAct(lb,leaveCollection,out)}}
 }
 
 /* ---------- Navigation ---------- */
@@ -1204,18 +1278,18 @@ $('#burstBtn').onclick=startBurst;
 /* ---------- Réglages ---------- */
 function kidName(){
   const g=cloud&&cloud.user&&(cloud.user.displayName||'').trim().split(/\s+/)[0];
-  return (S.kid||'').trim()||g||'Léon';
+  return (S.kid||'').trim()||g||'';
 }
 const deName=(n=kidName())=>(/^[aeiouyhàâäéèêëîïôöûüœ]/i.test(n)?'d’':'de ')+n;
 function applyName(){
-  const n=kidName(),t='Les Légo '+deName(n);
+  const n=kidName(),t=n?'Les Légo '+deName(n):'Mes Légo';
   $('#appTitle').textContent=t;document.title=t;
-  const m=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(m)m.content='Légo '+deName(n);
+  const m=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(m)m.content=n?'Légo '+deName(n):'Mes Légo';
   const k=$('#kidIn');if(k&&document.activeElement!==k)k.value=S.kid||'';
-  k&&(k.placeholder=(cloud&&cloud.user&&(cloud.user.displayName||'').split(' ')[0])||'Léon');
+  k&&(k.placeholder=(cloud&&cloud.user&&(cloud.user.displayName||'').split(' ')[0])||'Prénom');
 }
 $('#kidIn').oninput=()=>{S.kid=$('#kidIn').value.trim();save();applyName()};
-$('#kidIn').onchange=()=>{if(cloudOn())fb.F.setDoc(fb.fam,{kid:S.kid||''},{merge:true}).catch(cloudErr)};
+$('#kidIn').onchange=()=>{if(cloudOn())fb.F.setDoc(famRef(),{kid:S.kid||''},{merge:true}).catch(cloudErr)};
 const keyIn=$('#key');keyIn.value=S.key;
 keyIn.onchange=()=>{S.key=keyIn.value.trim();save();cloudKey();renderSets();migrate()};
 $('#exportBtn').onclick=()=>{

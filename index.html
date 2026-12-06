@@ -124,6 +124,16 @@ a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
 @keyframes drop{from{transform:translateY(-60px) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
 .cap{margin:10px 2px 0;font-size:15px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cap small{display:block;font-weight:400;color:var(--ink2);font-size:13px;margin-top:2px}
+.zone{margin:6px 0 30px}
+.zban{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:132px;border-radius:22px;padding:18px 18px;color:#fff;overflow:hidden;margin-bottom:22px;background-size:auto,cover;box-shadow:0 10px 24px -14px hsl(var(--h) 70% 25%)}
+.ztxt h3{font:700 clamp(24px,7vw,34px)/1.05 var(--round);margin:0 0 6px;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.ztxt span{font-size:15px;font-weight:600;opacity:.92}
+.zpics{position:relative;flex:none;width:150px;height:104px}
+.zpics img{position:absolute;width:92px;height:72px;object-fit:contain;background:#fff;border-radius:12px;padding:4px;box-shadow:0 6px 14px rgba(0,0,0,.28);border:3px solid #fff}
+.zpics img:nth-child(1){right:0;top:16px;transform:rotate(6deg);z-index:2}
+.zpics img:nth-child(2){right:52px;top:0;transform:rotate(-7deg);z-index:1}
+.zpics img:nth-child(3){right:30px;top:40px;transform:rotate(-2deg);z-index:3;width:80px;height:62px}
+@media (max-width:380px){.zpics{width:110px}.zpics img{width:74px;height:58px}.zpics img:nth-child(2){right:36px}}
 .headrow{display:flex;align-items:baseline;justify-content:space-between;margin:4px 2px 10px}
 .headrow h3{font:600 22px var(--round);margin:0}
 .headrow span{color:var(--ink2);font-size:15px}
@@ -216,6 +226,20 @@ a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
 .moc img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#fff;display:block}
 .moc div{padding:8px 10px}
 .moc span{color:var(--ink2)}
+.scanbtn{display:flex;align-items:center;gap:16px;background:var(--sun);color:var(--sun-ink);border-radius:18px;padding:18px 18px;cursor:pointer;box-shadow:0 4px 0 color-mix(in srgb,var(--sun) 65%,#000)}
+.scanbtn:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--sun) 65%,#000)}
+.scanbtn:focus-within{outline:3px solid var(--tint);outline-offset:2px}
+.scanbtn svg{width:48px;height:48px;flex:none;fill:none;stroke:currentColor;stroke-width:3;stroke-linejoin:round}
+.scanbtn b{display:block;font:700 21px var(--round)}
+.scanbtn small{display:block;font-size:15px;opacity:.8;margin-top:2px}
+.scanprev{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin-top:14px}
+.cand{width:100%;border:0;background:none;text-align:left;cursor:pointer}
+.cand img,.cand .ph{width:64px;height:52px;object-fit:contain;background:#fff;border-radius:10px;flex:none}
+.cand b{font-weight:600}
+.cand .plus{width:34px;height:34px;border-radius:17px;background:var(--tint);color:var(--tint-ink);display:grid;place-items:center;font:700 22px var(--round);flex:none}
+.cand[disabled]{opacity:.55;cursor:default}.cand[disabled] .plus{background:var(--ok)}
+.or{display:flex;align-items:center;gap:12px;color:var(--ink2);font-size:13px;margin:22px 4px 12px}
+.or::before,.or::after{content:"";flex:1;border-top:.5px solid var(--sep)}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
 .confetti i{position:absolute;top:-20px;width:14px;height:9px;border-radius:2px;animation:fall 1.6s cubic-bezier(.3,.6,.5,1) forwards}
 @keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
@@ -272,6 +296,68 @@ function boxHTML(s,big){
 }
 const blankBox=(h,ch)=>`<div class="box blank" style="--h:${h}"><div class="face"><div class="scene"><span class="studs"></span><b>${ch}</b></div><div class="band"><span class="num">?????</span><span class="pcs">? pcs</span></div></div></div>`;
 
+/* ---------- Univers ---------- */
+const themeCache={};
+async function themeInfo(id){
+  const get=async i=>themeCache[i]||(themeCache[i]=await rb(`/themes/${i}/`));
+  try{
+    let t=await get(id);const theme=t.name;
+    for(let k=0;k<3&&t.parent_id;k++)t=await get(t.parent_id);
+    return {theme,universe:t.name};
+  }catch(_){return {theme:'LEGO',universe:'LEGO'}}
+}
+let migrating=false;
+async function migrate(){
+  if(migrating||!S.key)return;migrating=true;
+  for(const s of S.sets){
+    if(s.universe)continue;
+    try{
+      const id=s.themeId||(await rb(`/sets/${encodeURIComponent(s.num)}/`)).theme_id;
+      const tu=await themeInfo(id);s.themeId=id;s.universe=tu.universe;save();renderSets();
+    }catch(_){break}
+    await new Promise(r=>setTimeout(r,300));
+  }
+  migrating=false;
+}
+const W='rgba(255,255,255,.22)';
+const svgUrl=x=>`url('data:image/svg+xml,${encodeURIComponent(x).replace(/'/g,'%27')}')`;
+const DECOR={
+  gears:svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="90" height="90"><g fill="none" stroke="${W}"><circle cx="26" cy="26" r="14" stroke-width="8" stroke-dasharray="5.5 4.5"/><circle cx="26" cy="26" r="6" stroke-width="4"/><circle cx="68" cy="66" r="9" stroke-width="6" stroke-dasharray="4 3.1"/><circle cx="68" cy="66" r="3.5" stroke-width="3"/></g></svg>`),
+  city:svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="150"><g fill="${W}"><rect x="4" y="80" width="26" height="70"/><rect x="34" y="50" width="30" height="100"/><rect x="68" y="96" width="22" height="54"/><rect x="94" y="64" width="34" height="86"/><rect x="132" y="104" width="24" height="46"/></g><g fill="rgba(255,255,255,.28)"><rect x="40" y="60" width="6" height="8"/><rect x="52" y="60" width="6" height="8"/><rect x="40" y="76" width="6" height="8"/><rect x="52" y="76" width="6" height="8"/><rect x="100" y="74" width="7" height="8"/><rect x="114" y="74" width="7" height="8"/><rect x="100" y="90" width="7" height="8"/><rect x="114" y="90" width="7" height="8"/></g></svg>`),
+  stars:svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="110" height="110"><g fill="${W}"><path d="M24 14l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M80 62l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><circle cx="70" cy="20" r="2"/><circle cx="16" cy="78" r="2.5"/><circle cx="96" cy="96" r="1.6"/><circle cx="46" cy="52" r="1.4"/><circle cx="44" cy="96" r="7" fill="none" stroke="${W}" stroke-width="2"/></g></svg>`),
+  roofs:svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="96"><g fill="${W}"><path d="M6 40q24-4 34-22q10 18 34 22z"/><rect x="22" y="40" width="36" height="16"/><path d="M14 58q20-4 26-12q6 8 26 12z"/><path d="M78 86q14-3 20-14q6 11 20 14z"/><circle cx="98" cy="30" r="8"/></g><path d="M0 92q30-14 60 0t60 0" fill="none" stroke="${W}" stroke-width="3"/></svg>`),
+  castle:svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><g fill="${W}"><path d="M10 120V60h8v-8h8v8h8v-8h8v8h8v60z"/><path d="M70 120V40h8v-8h8v8h8v-8h8v8h8v80z"/><path d="M86 20l8-12 8 12z"/></g></svg>`),
+  hearts:svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="90" height="90"><g fill="${W}"><path d="M24 34c-9-7-14-11-14-17a7 7 0 0114-2a7 7 0 0114 2c0 6-5 10-14 17z"/><circle cx="66" cy="62" r="5"/><circle cx="58" cy="56" r="4"/><circle cx="74" cy="56" r="4"/><circle cx="58" cy="68" r="4"/><circle cx="74" cy="68" r="4"/></g></svg>`),
+  rails:svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="60" height="150"><g fill="${W}"><rect x="0" y="128" width="60" height="4"/><rect x="0" y="140" width="60" height="4"/><rect x="8" y="124" width="10" height="24" rx="2"/><rect x="38" y="124" width="10" height="24" rx="2"/></g></svg>`),
+  studs:svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle cx="20" cy="20" r="9" fill="none" stroke="${W}" stroke-width="3"/></svg>`)
+};
+function decorFor(u){
+  u=String(u).toLowerCase();
+  if(/technic|mindstorms|bionicle|hero factory/.test(u))return 'gears';
+  if(/train/.test(u))return 'rails';
+  if(/city|town|police|fire|speed|racers/.test(u))return 'city';
+  if(/star wars|space|galaxy|alien|mars|planet/.test(u))return 'stars';
+  if(/ninja|monkie|japan|dragon/.test(u))return 'roofs';
+  if(/castle|kingdom|icons|creator expert|architecture|harry|lord|medieval|pirates/.test(u))return 'castle';
+  if(/friends|disney|dots|elves|belville|princess/.test(u))return 'hearts';
+  return 'studs';
+}
+function zonesHTML(list){
+  if(!list.length)return '<p class="sub">Aucune boîte ne correspond.</p>';
+  const g=new Map();
+  for(const s of list){const u=s.universe||s.theme;if(!g.has(u))g.set(u,[]);g.get(u).push(s)}
+  return [...g.entries()].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0])).map(([u,sets])=>{
+    const pcs=sets.reduce((a,s)=>a+(s.numParts||0),0);
+    const pics=sets.filter(s=>s.img).slice(0,3);
+    return `<section class="zone" style="--h:${hue(u)}">
+      <div class="zban" style="background-image:${DECOR[decorFor(u)]},linear-gradient(135deg,hsl(${hue(u)} 70% 46%),hsl(${hue(u)} 74% 30%))">
+        <div class="ztxt"><h3>${esc(u)}</h3><span>${pl(sets.length,'boîte')} · ${fmt(pcs)} pièces</span></div>
+        <div class="zpics" aria-hidden="true">${pics.map(s=>`<img src="${esc(s.img)}" alt="" loading="lazy">`).join('')}</div>
+      </div>
+      <div class="shelf">${sets.map(s=>`<button class="boxbtn${s.num===justAdded?' new':''}" data-num="${esc(s.num)}" aria-label="${esc(s.name)}">${boxHTML(s)}<p class="cap">${esc(s.name)}<small>${esc(s.theme!==u?s.theme+' · ':'')}${esc(s.year)}</small></p></button>`).join('')}</div>
+    </section>`}).join('');
+}
+
 /* ---------- Boîtes ---------- */
 let q='',justAdded=null;
 function renderHero(){
@@ -296,10 +382,9 @@ function renderSets(){
   b.innerHTML=`<div class="stats">
       <div class="stat r"><b>${fmt(S.sets.length)}</b><span>boîte${S.sets.length>1?'s':''}</span></div>
       <div class="stat b"><b>${fmt(tot.pieces)}</b><span>pièces</span></div>
-      <div class="stat g"><b>${fmt(new Set(S.sets.map(s=>s.theme)).size)}</b><span>thème${new Set(S.sets.map(s=>s.theme)).size>1?'s':''}</span></div></div>
+      <div class="stat g"><b>${fmt(new Set(S.sets.map(s=>s.universe||s.theme)).size)}</b><span>univers</span></div></div>
     ${S.sets.length>5?`<div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="qSets" type="search" placeholder="Chercher une boîte" value="${esc(q)}" aria-label="Chercher une boîte"></div>`:''}
-    <div class="headrow"><h3>L'étagère</h3><span>${list.length} sur ${S.sets.length}</span></div>
-    <div class="shelf">${list.map(s=>`<button class="boxbtn${s.num===justAdded?' new':''}" data-num="${esc(s.num)}" aria-label="${esc(s.name)}">${boxHTML(s)}<p class="cap">${esc(s.name)}<small>${esc(s.year)}</small></p></button>`).join('')||'<p class="sub">Aucune boîte ne correspond.</p>'}</div>`;
+    ${zonesHTML(list)}`;
   justAdded=null;
   const qi=$('#qSets');if(qi)qi.oninput=()=>{q=qi.value.toLowerCase();renderSets();const n=$('#qSets');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
   b.querySelectorAll('.boxbtn').forEach(x=>x.onclick=()=>openSet(x.dataset.num));
@@ -364,30 +449,111 @@ function confetti(){
   document.body.appendChild(c);setTimeout(()=>c.remove(),2200);
 }
 
+/* ---------- Ajout (saisie ou scan) ---------- */
+async function addSet(num,st,lock){
+  if(S.sets.some(s=>s.num===num)){st.className='status err';st.textContent="Cette boîte est déjà sur l'étagère.";return false}
+  lock(true);st.className='status';st.textContent='Recherche de la boîte…';
+  try{
+    const s=await rb(`/sets/${encodeURIComponent(num)}/`);
+    const tu=await themeInfo(s.theme_id);
+    st.textContent=`${s.name} : on compte les pièces…`;
+    const parts=await rbAll(`/sets/${encodeURIComponent(num)}/parts/?page_size=1000&inc_minifig_parts=1`,(n,c)=>st.textContent=`${s.name} : ${fmt(n)} / ${fmt(c)} sortes de pièces…`);
+    const inv=parts.map(p=>[p.part.part_num,p.part.name,p.color.name,p.color.rgb,p.quantity,p.is_spare?1:0,p.part.part_img_url||'']);
+    const set={num:s.set_num,name:s.name,year:s.year,theme:tu.theme,themeId:s.theme_id,universe:tu.universe,numParts:s.num_parts,img:s.set_img_url||'',url:s.set_url||'',inv,added:Date.now()};
+    S.sets.push(set);save();justAdded=set.num;renderSets();renderParts();
+    confetti();openSet(set.num);return true;
+  }catch(err){st.className='status err';st.textContent=err.message;lock(false);return false}
+}
+
+let tessP=null,worker=null,progCb=null;
+function loadTess(){
+  if(window.Tesseract)return Promise.resolve();
+  if(!tessP)tessP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    sc.onload=res;sc.onerror=()=>{tessP=null;sc.remove();rej(new Error("Impossible de charger la lecture de texte. Vérifie ta connexion."))};document.head.appendChild(sc)});
+  return tessP;
+}
+async function getWorker(){
+  await loadTess();
+  if(!worker)worker=await Tesseract.createWorker('eng',1,{logger:m=>progCb&&progCb(m)});
+  return worker;
+}
+async function prepImage(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=new Image();img.src=url;await img.decode();
+    const k=Math.min(1,2000/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+    const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);
+    const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+    for(let i=0;i<p.length;i+=4){let g=.299*p[i]+.587*p[i+1]+.114*p[i+2];g=Math.max(0,Math.min(255,(g-128)*1.35+128));p[i]=p[i+1]=p[i+2]=g}
+    x.putImageData(d,0,0);
+    return c;
+  }finally{URL.revokeObjectURL(url)}
+}
+function findNumbers(data){
+  const best=new Map();
+  const push=(n,score)=>{if(!best.has(n)||best.get(n)<score)best.set(n,score)};
+  for(const w of data.words||[]){
+    const t=w.text.replace(/[Oo]/g,'0').replace(/[Il|]/g,'1');
+    const h=w.bbox.y1-w.bbox.y0;
+    for(const m of t.match(/\d{4,7}/g)||[])if(m.length===t.replace(/[^\d]/g,'').length||m.length>=5)push(m,h*(.5+w.confidence/200));
+  }
+  for(const m of (data.text||'').match(/\d{4,7}/g)||[])push(m,0);
+  return [...best.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
+}
+async function scanFile(file){
+  const st=$('#st'),out=$('#cands'),prev=$('#scanPrev');
+  out.innerHTML='';st.className='status';
+  try{
+    prev.src=URL.createObjectURL(file);prev.classList.remove('hidden');
+    st.textContent='Préparation de la photo…';
+    const canvas=await prepImage(file);
+    st.textContent='Chargement de la lecture de texte…';
+    progCb=m=>{if(m.status==='recognizing text')st.textContent=`Lecture du texte… ${Math.round(m.progress*100)} %`;else if(/load/.test(m.status))st.textContent='Chargement de la lecture de texte… (première fois seulement)'};
+    const w=await getWorker();
+    const {data}=await w.recognize(canvas);
+    progCb=null;
+    const nums=findNumbers(data).slice(0,6);
+    if(!nums.length){st.className='status err';st.textContent="Aucun numéro trouvé. Rapproche-toi du numéro du set, bien à plat et éclairé, ou tape-le ci-dessous.";return}
+    st.textContent=`Vérification de ${nums.length} numéro${nums.length>1?'s':''}…`;
+    const found=[];
+    for(const n of nums){
+      if(found.length>=4)break;
+      await new Promise(r=>setTimeout(r,250));
+      try{const s=await rb(`/sets/${encodeURIComponent(n)}-1/`);found.push(s)}catch(e){if(/Clé|connexion|requêtes/.test(e.message))throw e}
+    }
+    if(!found.length){st.className='status err';st.textContent=`J'ai lu ${nums.slice(0,3).join(', ')}, mais aucun ne correspond à un set. Réessaie de plus près ou tape le numéro.`;return}
+    st.textContent=found.length>1?'Plusieurs sets possibles : lequel est le bon ?':'Trouvé ! Touche le set pour l’ajouter.';
+    out.innerHTML=`<div class="group">${found.map(s=>{const have=S.sets.some(x=>x.num===s.set_num);
+      return `<button class="row cand" data-num="${esc(s.set_num)}" ${have?'disabled':''}>${s.set_img_url?`<img src="${esc(s.set_img_url)}" alt="">`:'<span class="ph"></span>'}
+      <span class="grow"><b>${esc(s.name)}</b><small>${esc(shortNum(s.set_num))} · ${esc(s.year)} · ${fmt(s.num_parts)} pcs${have?" · déjà sur l'étagère":''}</small></span>
+      <span class="plus" aria-hidden="true">${have?'✓':'+'}</span></button>`}).join('')}</div>`;
+    out.querySelectorAll('.cand:not([disabled])').forEach(b=>b.onclick=()=>addSet(b.dataset.num,st,on=>out.querySelectorAll('.cand').forEach(x=>x.disabled=on)));
+  }catch(err){progCb=null;st.className='status err';st.textContent=err.message}
+}
+
 function openAdd(){
   if(!S.key){show('settings');$('#key').focus();return}
-  openSheet('Nouvelle boîte',`<form id="addForm" novalidate>
-    <input class="field" id="num" type="text" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Numéro du set, ex. 42172" aria-label="Numéro du set">
+  openSheet('Nouvelle boîte',`
+    <label class="scanbtn">
+      <input type="file" id="cam" accept="image/*" capture="environment" class="hidden">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="12" width="40" height="28" rx="6"/><path d="M16 12l3-5h10l3 5"/><circle cx="24" cy="26" r="8"/></svg>
+      <span><b>Scanner la boîte</b><small>Prends en photo le numéro du set</small></span>
+    </label>
+    <img id="scanPrev" class="scanprev hidden" alt="Photo de la boîte">
     <div class="status" id="st" role="status"></div>
-    <button class="btn" id="go">Ajouter à l'étagère</button></form>
-    <p class="note">Le numéro est imprimé sur la boîte et sur la couverture de la notice.</p>`);
-  setTimeout(()=>$('#num').focus(),360);
-  $('#addForm').onsubmit=async e=>{
+    <div id="cands"></div>
+    <div class="or"><span>ou tape le numéro</span></div>
+    <form id="addForm" novalidate>
+      <input class="field" id="num" type="text" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="ex. 42172" aria-label="Numéro du set">
+      <button class="btn" id="go" style="margin-top:12px">Ajouter à l'étagère</button>
+    </form>
+    <p class="note">Le numéro est imprimé en gros sur le devant de la boîte et sur la couverture de la notice.</p>`);
+  $('#cam').onchange=e=>{const f=e.target.files[0];if(f)scanFile(f);e.target.value=''};
+  $('#addForm').onsubmit=e=>{
     e.preventDefault();
     const raw=$('#num').value;if(!raw.trim())return;
-    const num=normNum(raw),st=$('#st'),go=$('#go');
-    if(S.sets.some(s=>s.num===num)){st.className='status err';st.textContent='Cette boîte est déjà sur l\'étagère.';return}
-    go.disabled=true;st.className='status';st.textContent='Recherche de la boîte…';
-    try{
-      const s=await rb(`/sets/${encodeURIComponent(num)}/`);
-      let theme='';try{theme=(await rb(`/themes/${s.theme_id}/`)).name}catch(_){}
-      st.textContent=`${s.name} : on compte les pièces…`;
-      const parts=await rbAll(`/sets/${encodeURIComponent(num)}/parts/?page_size=1000&inc_minifig_parts=1`,(n,c)=>st.textContent=`${s.name} : ${fmt(n)} / ${fmt(c)} sortes de pièces…`);
-      const inv=parts.map(p=>[p.part.part_num,p.part.name,p.color.name,p.color.rgb,p.quantity,p.is_spare?1:0,p.part.part_img_url||'']);
-      const set={num:s.set_num,name:s.name,year:s.year,theme:theme||'LEGO',numParts:s.num_parts,img:s.set_img_url||'',url:s.set_url||'',inv,added:Date.now()};
-      S.sets.push(set);save();justAdded=set.num;renderSets();renderParts();
-      confetti();openSet(set.num);
-    }catch(err){st.className='status err';st.textContent=err.message;go.disabled=false}
+    addSet(normNum(raw),$('#st'),on=>{$('#go').disabled=on});
   };
 }
 
@@ -435,7 +601,7 @@ $('#addBtn').onclick=openAdd;
 
 /* ---------- Réglages ---------- */
 const keyIn=$('#key');keyIn.value=S.key;
-keyIn.onchange=()=>{S.key=keyIn.value.trim();save();renderSets()};
+keyIn.onchange=()=>{S.key=keyIn.value.trim();save();renderSets();migrate()};
 $('#exportBtn').onclick=()=>{
   const data=JSON.stringify({version:1,exported:new Date().toLocaleString('fr-FR'),sets:S.sets});
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
@@ -454,7 +620,7 @@ $('#importIn').onchange=async e=>{
   e.target.value='';
 };
 
-renderSets();renderParts();
+renderSets();renderParts();migrate();
 }
 </script>
 </body>

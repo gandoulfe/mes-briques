@@ -11,8 +11,7 @@
 <meta name="theme-color" content="#14110a" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='22' width='56' height='36' rx='6' fill='%23e3000b'/%3E%3Crect x='12' y='10' width='14' height='14' rx='4' fill='%23e3000b'/%3E%3Crect x='38' y='10' width='14' height='14' rx='4' fill='%23e3000b'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23ffd500'/%3E%3Crect x='30' y='78' width='120' height='70' rx='12' fill='%23e3000b'/%3E%3Crect x='46' y='52' width='30' height='30' rx='9' fill='%23e3000b'/%3E%3Crect x='104' y='52' width='30' height='30' rx='9' fill='%23e3000b'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>@font-face{font-family:'Fredoka';font-style:normal;font-display:swap;font-weight:500;src:url(https://cdn.jsdelivr.net/npm/@fontsource/fredoka@5.3.1/files/fredoka-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Fredoka';font-style:normal;font-display:swap;font-weight:600;src:url(https://cdn.jsdelivr.net/npm/@fontsource/fredoka@5.3.1/files/fredoka-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Fredoka';font-style:normal;font-display:swap;font-weight:700;src:url(https://cdn.jsdelivr.net/npm/@fontsource/fredoka@5.3.1/files/fredoka-latin-700-normal.woff2) format('woff2')}</style>
 <title>Mes Légo</title>
 <style>
 /* VOICE  : la chambre de Léon. Joyeux, coloré, mais les commandes restent celles d'iOS.
@@ -1288,19 +1287,25 @@ function openLegal(){
   <p><b>Site :</b> GitHub Pages — GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis, +1 877 448 4820.</p>
   <p><b>Comptes et base de données :</b> Firebase (Google) — Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irlande.</p>
   <h3>Données personnelles</h3>
+  <p><b>Responsable du traitement :</b> David Nazar, ${a('mailto:'+CONTACT,CONTACT)}.</p>
   <p><b>Sans compte</b>, la collection reste uniquement sur ton appareil (stockage du navigateur). Rien n’est envoyé à l’éditeur.</p>
-  <p><b>Avec un compte Google</b>, sont enregistrés dans Firebase : ton adresse e-mail, ton nom et l’identifiant de ton compte Google, ainsi que la collection (boîtes, nombre d’exemplaires, notes « Notre histoire », prénom affiché dans le titre). Ces données servent uniquement à synchroniser la collection entre tes appareils et à la partager avec les membres de ta famille que tu invites.</p>
+  <p><b>Avec un compte Google</b>, sont enregistrés : ton adresse e-mail, ton nom et l’identifiant de ton compte Google, ainsi que la collection (boîtes, nombre d’exemplaires, notes « Notre histoire », prénom affiché dans le titre, code d’invitation). Ces données servent uniquement à synchroniser la collection entre tes appareils et à la partager avec les membres de ta famille que tu invites.</p>
+  <p><b>Bases légales :</b> le compte, la synchronisation et la famille sont nécessaires au service que tu demandes (art. 6.1.b du RGPD). Le lien de partage et la reconnaissance de pièces reposent sur ton choix de les utiliser (consentement, art. 6.1.a), que tu peux retirer à tout moment.</p>
   <p><b>Lien de partage :</b> si tu l’actives, une copie de la collection (titre avec le prénom, boîtes, figurines, notes) est lisible par toute personne qui a le lien. Tu peux le désactiver à tout moment dans Réglages ; la copie est alors supprimée. Évite d’écrire dans les notes des informations que tu ne veux pas partager.</p>
-  <p><b>Pas de publicité, pas de mesure d’audience, pas de revente.</b> Les données sont conservées tant que tu utilises la collection. « Quitter cette collection » te retire de la famille ; pour tout supprimer, écris à ${a('mailto:'+CONTACT,CONTACT)}.</p>
-  <p><b>Services appelés par l’application</b> (ils reçoivent l’adresse IP de ton appareil) :</p>
+  <p><b>Enfants :</b> l’application est faite pour être utilisée par un parent, avec le compte Google d’un adulte. Le seul renseignement sur l’enfant est son prénom, facultatif. Aucune donnée n’est demandée directement à un enfant.</p>
+  <p><b>Où sont les données :</b> la base de données (Cloud Firestore) est hébergée dans l’Union européenne. Les comptes (Firebase Authentication, Google) et l’hébergement du site (GitHub) peuvent impliquer des serveurs aux États-Unis ; ces transferts sont encadrés par les garanties prévues par le RGPD (cadre de protection des données UE–États-Unis et clauses contractuelles types de la Commission européenne).</p>
+  <p><b>Durée de conservation :</b> jusqu’à la suppression de ton compte, que tu peux faire toi-même (Réglages › Supprimer mon compte et mes données). Les comptes inactifs depuis 3 ans sont supprimés. La copie d’un lien de partage est effacée dès qu’il est désactivé.</p>
+  <p><b>Pas de publicité, pas de mesure d’audience, pas de revente, pas de cookie de suivi.</b> L’application utilise seulement le stockage de ton navigateur, nécessaire à son fonctionnement (ta collection et ta connexion) : aucun bandeau de consentement n’est donc requis.</p>
+  <p><b>Services appelés par l’application</b> (ils reçoivent l’adresse IP de ton appareil et peuvent être situés hors de l’UE) :</p>
   <ul>
     <li>Rebrickable, avec ta propre clé : numéros de sets recherchés ;</li>
-    <li>Brickognize : la photo d’une pièce, seulement quand tu utilises « Reconnaître une pièce » ;</li>
+    <li>Brickognize : la photo d’une pièce, seulement quand tu utilises « Reconnaître une pièce ». Ce service peut conserver les photos pour améliorer sa reconnaissance : photographie uniquement la pièce, sans personne ;</li>
     <li>Wikipédia : le nom des sets et des univers, pour les encadrés ;</li>
-    <li>Google Fonts et jsDelivr : polices et moteur de lecture des numéros.</li>
+    <li>jsDelivr : police d’écriture et moteur de lecture des numéros.</li>
   </ul>
   <p>La lecture du numéro sur les boîtes (photo et scan en continu) se fait <b>sur ton appareil</b> : les images de la caméra ne sont ni envoyées ni enregistrées.</p>
-  <p>Conformément au RGPD, tu peux demander l’accès, la rectification ou la suppression de tes données en écrivant à ${a('mailto:'+CONTACT,CONTACT)}. Tu peux aussi adresser une réclamation à la ${a('https://www.cnil.fr/fr/plaintes','CNIL')}.</p>
+  <p><b>Tes droits :</b> accès, rectification, effacement, limitation, opposition et portabilité de tes données (Réglages › Exporter la collection donne un fichier de toute la collection). Pour les exercer ou pour toute question, écris à ${a('mailto:'+CONTACT,CONTACT)} : réponse sous un mois. Tu peux aussi adresser une réclamation à la ${a('https://www.cnil.fr/fr/plaintes','CNIL')}.</p>
+  <p><b>Sécurité :</b> les données en ligne ne sont lisibles que par les membres de la collection, grâce aux règles de sécurité de la base. Cette politique peut évoluer ; la date de mise à jour figure en bas.</p>
   <h3>Crédits</h3>
   <ul>
     <li>Données et images des sets : ${a('https://rebrickable.com','Rebrickable')}</li>
@@ -1309,7 +1314,7 @@ function openLegal(){
     <li>Encadrés : ${a('https://fr.wikipedia.org','Wikipédia')}, textes sous licence ${a('https://creativecommons.org/licenses/by-sa/4.0/deed.fr','CC BY-SA 4.0')}</li>
     <li>Lecture des numéros : ${a('https://github.com/naptha/tesseract.js','Tesseract.js')} (licence Apache 2.0)</li>
     <li>Comptes et synchronisation : ${a('https://firebase.google.com','Firebase')}</li>
-    <li>Polices : Google Fonts</li>
+    <li>Police : Fredoka, via ${a('https://fontsource.org/fonts/fredoka','Fontsource')} (licence SIL Open Font License)</li>
   </ul>
   <p style="color:var(--ink2);font-size:13px;margin-top:16px">Dernière mise à jour : 8 décembre 2026.</p>
   </div>`);
@@ -1328,6 +1333,24 @@ async function loadView(){
     applyName();renderSets();renderFigs();
     $('#setsBody').insertAdjacentHTML('beforeend','<p class="legalfoot">LEGO® est une marque déposée du groupe LEGO, qui ne sponsorise, n’autorise ni n’approuve ce site.<br><button class="legalBtn">Mentions légales et confidentialité</button></p>');
   }catch(e){$('#setsBody').innerHTML=`<p class="status err" style="text-align:center">${esc(e.message)}</p>`}
+}
+async function deleteAccount(){
+  const F=fb.F,u=cloud.user;if(unsub){unsub();unsub=null}
+  if(cloud.cid){
+    const fam=famRef(),snap=await F.getDoc(fam),d=snap.exists()?snap.data():{};
+    const others=(d.members||[]).filter(x=>x!==u.uid);
+    if(!others.length){
+      const all=await F.getDocs(colRef());for(const x of all.docs)await F.deleteDoc(x.ref);
+      if(d.shareId)await F.deleteDoc(F.doc(fb.db,'shares',d.shareId)).catch(()=>{});
+      if(d.code)await F.deleteDoc(F.doc(fb.db,'invites',d.code)).catch(()=>{});
+      await F.deleteDoc(fam);
+    }else await F.updateDoc(fam,{members:F.arrayRemove(u.uid)});
+  }
+  await F.deleteDoc(userRef()).catch(()=>{});
+  try{await fb.Au.deleteUser(u)}
+  catch(e){if(e.code==='auth/requires-recent-login'){await fb.Au.reauthenticateWithPopup(u,new fb.Au.GoogleAuthProvider());await fb.Au.deleteUser(u)}else throw e}
+  try{localStorage.removeItem(STORE);localStorage.removeItem('legos-badges')}catch(_){}
+  alert('Ton compte et tes données en ligne ont été supprimés.');location.reload();
 }
 async function signIn(){
   if(!fb)return;
@@ -1363,6 +1386,7 @@ function renderCloud(){
     if(cloud.state==='on')html+=btn('shareBtn2',cloud.shareId?'Partager la fiche de la collection<small>Lien actif, mis à jour automatiquement</small>':'Partager la fiche de la collection<small>Un lien à envoyer, visible sans compte</small>',"color:var(--tint)")+(cloud.shareId?btn('stopShareBtn','Désactiver le lien de partage',"color:var(--ink2)"):'');
     if(cloud.state==='on'||cloud.state==='err')html+=btn('leaveBtn','Quitter cette collection',"color:var(--ink2)");
     html+=btn('signOutBtn','Se déconnecter',"color:var(--danger)");
+    html+=btn('delAccBtn','Supprimer mon compte et mes données<small>Efface tout ce qui est enregistré en ligne pour ce compte</small>',"color:var(--danger)");
   }
   box.innerHTML=html+'<div class="status" id="cloudSt" role="status" style="padding:0 16px"></div>';
   ban.innerHTML=(cloud.state==='out'||(!u&&cloud.state!=='loading'&&cloud.state!=='unavailable'))?`<button class="cloudpill" id="signInBtn2">${g}<span>Se connecter pour sauvegarder et partager la collection</span></button>`
@@ -1370,6 +1394,9 @@ function renderCloud(){
     :(u&&cloud.state==='err')?`<button class="cloudpill" id="goSettings"><span>${esc(cloud.msg)}</span></button>`:'';
   [$('#signInBtn'),$('#signInBtn2')].forEach(b=>b&&(b.onclick=signIn));
   const so=$('#signOutBtn');if(so)so.onclick=signOut;
+  const da=$('#delAccBtn');if(da){let armed=false;da.onclick=()=>{
+    if(!armed){armed=true;da.querySelector('.grow').innerHTML='Confirmer la suppression définitive<small>'+(cloud.cid?'Si tu es le dernier membre, la collection en ligne est effacée pour tout le monde. ':'')+'Exporte-la avant si tu veux la garder.</small>';return}
+    cloudAct(da,deleteAccount,$('#cloudSt'))}}
   const gs=$('#goSettings');if(gs)gs.onclick=()=>show('settings');
   const out=$('#cloudSt');
   const cb=$('#createBtn');if(cb)cb.onclick=()=>cloudAct(cb,createCollection,out);

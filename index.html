@@ -144,8 +144,10 @@ a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
 .zcast b{display:grid;place-items:center;font:800 14px var(--round);color:hsl(var(--h) 70% 30%)}
 .zcast i:nth-child(odd){transform:translateY(-3px) rotate(-4deg)}.zcast i:nth-child(even){transform:translateY(2px) rotate(5deg)}
 .viewer #shareBtn,.viewer #burstBtn,.viewer #addBtn,.viewer #cloudBanner,.viewer #heroCta,.viewer .tabs button[data-v=parts],.viewer .tabs button[data-v=settings],.viewer .vhide{display:none!important}
-.vbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:#ffd500;color:#1b1400;font:700 14px/1.25 var(--round)}
+.vbar{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:#ffd500;color:#1b1400;font:700 14px/1.25 var(--round)}
 .vbar span{flex:1}.vbar a{flex:none;background:#1b1400;color:#ffd500;text-decoration:none;padding:8px 12px;border-radius:14px;font-size:13px}
+.legalfoot{text-align:center;font-size:13px;color:var(--ink2);margin:28px 16px 110px;line-height:1.45}.legalfoot button{all:unset;cursor:pointer;color:var(--tint);font-weight:600}
+.legal h3{font:700 18px var(--round);margin:22px 4px 8px}.legal p,.legal li{font-size:15px;line-height:1.5;margin:0 4px 8px}.legal ul{padding-left:20px;margin:0 0 8px}.legal a{color:var(--tint)}
 .vnote{background:var(--card);border-radius:16px;padding:14px 16px;font-size:16px;line-height:1.4;white-space:pre-wrap}
 .headrow{display:flex;align-items:baseline;justify-content:space-between;margin:4px 2px 10px}
 .headrow h3{font:600 22px var(--round);margin:0}
@@ -211,7 +213,7 @@ a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
   <h1>Réglages</h1>
   <h2>Collection partagée</h2>
   <div class="group" id="cloudBox"></div>
-  <p class="note" id="cloudNote">Connecte-toi pour enregistrer la collection en ligne, la retrouver sur tous tes appareils et la partager avec la famille. Sans compte, elle reste sur cet appareil.</p>
+  <p class="note" id="cloudNote">Connecte-toi pour enregistrer la collection en ligne, la retrouver sur tous tes appareils et la partager avec la famille. Sans compte, elle reste sur cet appareil. <button class="legalBtn" style="all:unset;cursor:pointer;color:var(--tint);font-weight:600">Données et confidentialité</button></p>
   <h2>Collection</h2>
   <div class="group">
     <label class="row"><span>Prénom</span><input type="text" id="kidIn" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="24" placeholder="Prénom"></label>
@@ -232,8 +234,9 @@ a.row::after{content:"›";color:var(--ink2);font-size:22px;line-height:1}
   <div class="group">
     <a class="row" href="https://rebrickable.com/api/" target="_blank" rel="noopener"><span class="grow">Données : Rebrickable</span></a>
     <a class="row" href="https://www.lego.com/fr-fr/service/building-instructions" target="_blank" rel="noopener"><span class="grow">Notices officielles</span></a>
+    <button class="row legalBtn" style="border:0;background:none;width:100%;text-align:left;color:var(--tint);cursor:pointer"><span class="grow">Mentions légales, confidentialité et crédits</span></button>
   </div>
-  <p class="note">LEGO® est une marque du groupe LEGO, qui ne soutient pas cette application.</p>
+  <p class="note">LEGO® est une marque déposée du groupe LEGO, qui ne sponsorise, n’autorise ni n’approuve ce site. Application de fan non officielle et non commerciale.</p>
 </main>
 
 <style>
@@ -1273,6 +1276,45 @@ async function stopShare(){
   renderCloud();toast('Le lien ne fonctionne plus');
 }
 $('#shareBtn').onclick=()=>shareCollection().catch(e=>toast('Partage impossible : '+(e.code||e.message)));
+/* ---------- Mentions légales ---------- */
+const CONTACT='nazar.david@gmail.com';
+function openLegal(){
+  const a=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+  openSheet('Mentions légales',`<div class="legal">
+  <p><b>LEGO®</b> est une marque déposée du groupe LEGO, qui ne sponsorise, n’autorise ni n’approuve ce site. « Mes Légo » est une application de fan, personnelle, gratuite et non commerciale. Les photos de boîtes, de pièces et de figurines appartiennent au groupe LEGO ; les licences (Star Wars, Ninjago, Harry Potter, Marvel…) appartiennent à leurs propriétaires respectifs.</p>
+  <h3>Éditeur</h3>
+  <p>David Nazar, à titre personnel. Directeur de la publication : David Nazar.<br>Contact : ${a('mailto:'+CONTACT,CONTACT)}</p>
+  <h3>Hébergement</h3>
+  <p><b>Site :</b> GitHub Pages — GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis, +1 877 448 4820.</p>
+  <p><b>Comptes et base de données :</b> Firebase (Google) — Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irlande.</p>
+  <h3>Données personnelles</h3>
+  <p><b>Sans compte</b>, la collection reste uniquement sur ton appareil (stockage du navigateur). Rien n’est envoyé à l’éditeur.</p>
+  <p><b>Avec un compte Google</b>, sont enregistrés dans Firebase : ton adresse e-mail, ton nom et l’identifiant de ton compte Google, ainsi que la collection (boîtes, nombre d’exemplaires, notes « Notre histoire », prénom affiché dans le titre). Ces données servent uniquement à synchroniser la collection entre tes appareils et à la partager avec les membres de ta famille que tu invites.</p>
+  <p><b>Lien de partage :</b> si tu l’actives, une copie de la collection (titre avec le prénom, boîtes, figurines, notes) est lisible par toute personne qui a le lien. Tu peux le désactiver à tout moment dans Réglages ; la copie est alors supprimée. Évite d’écrire dans les notes des informations que tu ne veux pas partager.</p>
+  <p><b>Pas de publicité, pas de mesure d’audience, pas de revente.</b> Les données sont conservées tant que tu utilises la collection. « Quitter cette collection » te retire de la famille ; pour tout supprimer, écris à ${a('mailto:'+CONTACT,CONTACT)}.</p>
+  <p><b>Services appelés par l’application</b> (ils reçoivent l’adresse IP de ton appareil) :</p>
+  <ul>
+    <li>Rebrickable, avec ta propre clé : numéros de sets recherchés ;</li>
+    <li>Brickognize : la photo d’une pièce, seulement quand tu utilises « Reconnaître une pièce » ;</li>
+    <li>Wikipédia : le nom des sets et des univers, pour les encadrés ;</li>
+    <li>Google Fonts et jsDelivr : polices et moteur de lecture des numéros.</li>
+  </ul>
+  <p>La lecture du numéro sur les boîtes (photo et scan en continu) se fait <b>sur ton appareil</b> : les images de la caméra ne sont ni envoyées ni enregistrées.</p>
+  <p>Conformément au RGPD, tu peux demander l’accès, la rectification ou la suppression de tes données en écrivant à ${a('mailto:'+CONTACT,CONTACT)}. Tu peux aussi adresser une réclamation à la ${a('https://www.cnil.fr/fr/plaintes','CNIL')}.</p>
+  <h3>Crédits</h3>
+  <ul>
+    <li>Données et images des sets : ${a('https://rebrickable.com','Rebrickable')}</li>
+    <li>Fiches et notices : ${a('https://brickset.com','Brickset')} et ${a('https://www.lego.com/fr-fr/service/building-instructions','LEGO.com')}</li>
+    <li>Reconnaissance des pièces : ${a('https://brickognize.com','Brickognize')}</li>
+    <li>Encadrés : ${a('https://fr.wikipedia.org','Wikipédia')}, textes sous licence ${a('https://creativecommons.org/licenses/by-sa/4.0/deed.fr','CC BY-SA 4.0')}</li>
+    <li>Lecture des numéros : ${a('https://github.com/naptha/tesseract.js','Tesseract.js')} (licence Apache 2.0)</li>
+    <li>Comptes et synchronisation : ${a('https://firebase.google.com','Firebase')}</li>
+    <li>Polices : Google Fonts</li>
+  </ul>
+  <p style="color:var(--ink2);font-size:13px;margin-top:16px">Dernière mise à jour : 8 décembre 2026.</p>
+  </div>`);
+}
+document.addEventListener('click',e=>{if(e.target.closest('.legalBtn'))openLegal()});
 async function loadView(){
   document.documentElement.classList.add('viewer');
   const bar=document.createElement('div');bar.className='vbar';bar.innerHTML='<span>Collection partagée</span><a href="'+location.pathname+'">Créer la mienne</a>';document.body.prepend(bar);
@@ -1284,6 +1326,7 @@ async function loadView(){
     S={key:'',sets:(d.sets||[]).map(x=>({...x,inv:[],facts:(x.facts||[]).map(([i,t])=>[esc(i),plain(t)])})),kid:d.kid||'',detective:d.detective||0};
     bar.querySelector('span').textContent='Collection partagée · mise à jour le '+new Date(d.at).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
     applyName();renderSets();renderFigs();
+    $('#setsBody').insertAdjacentHTML('beforeend','<p class="legalfoot">LEGO® est une marque déposée du groupe LEGO, qui ne sponsorise, n’autorise ni n’approuve ce site.<br><button class="legalBtn">Mentions légales et confidentialité</button></p>');
   }catch(e){$('#setsBody').innerHTML=`<p class="status err" style="text-align:center">${esc(e.message)}</p>`}
 }
 async function signIn(){
